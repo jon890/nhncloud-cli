@@ -3,7 +3,7 @@
 - **status**: `accepted`
 - **결정**: `v*` 태그 push 로 도는 `.github/workflows/release.yml` 은 공개 정보 검사, 타입 검사, 테스트, 빌드, 패키지 산출물 검증, 태그와 `package.json` 버전 일치, pre-release 거부만 수행한다.
   - npm 게시는 릴리스 스킬이 안내해 사용자가 로컬에서 실행한다. 에이전트는 게시 전 `npm publish --access public --dry-run` 결과를 보이고, 게시 뒤 registry 반영을 기다리며 확인한다.
-  - 워크플로의 게시 단계는 저장소 변수 `NPM_TRUSTED_PUBLISHING` 이 `true` 일 때만 돈다. 기본은 꺼져 있다.
+  - 워크플로의 게시 단계는 저장소 변수 `NPM_TRUSTED_PUBLISHING` 이 `true` 일 때만 돈다. 기본은 꺼져 있다. 2026-12-07 에 켰다(npm Trusted Publisher 등록 뒤).
 - **맥락**:
   - npm 계정의 2단계 인증이 쓰기에도 걸려 있어(`auth-and-writes`) 게시 때 브라우저 인증이 필요하다. 에이전트가 대신 실행할 수 없다.
   - Trusted Publishing(OIDC)은 저장소 secret 없이 CI 에서 게시하는 방법이다. 형제 프로젝트 dooray-cli 에서 2026-09 에 등록을 시도했을 때 registry 가 본문 없는 400 을 냈고 원인을 찾지 못했다. 이 저장소에서는 시도하지 않았다.

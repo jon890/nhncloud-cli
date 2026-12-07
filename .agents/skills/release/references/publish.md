@@ -14,6 +14,8 @@ gh variable list | grep NPM_TRUSTED_PUBLISHING
 
 ## 로컬 게시
 
+`NPM_TRUSTED_PUBLISHING` 이 꺼졌을 때만 쓰는 예비 경로다.
+
 1. 에이전트가 저장소 루트에서 `npm publish --access public --dry-run` 을 실행해 파일 목록, 버전, 크기를 사용자에게 보인다. 의도하지 않은 파일이 섞였으면 멈춘다.
 2. 사용자에게 아래 명령을 직접 실행해 달라고 요청한다. 추가 인자 없이 실행한다.
 
@@ -36,6 +38,16 @@ gh variable list | grep NPM_TRUSTED_PUBLISHING
 
 ## CI 게시
 
-CI 게시는 기본으로 꺼져 있다.
-`NPM_TRUSTED_PUBLISHING` 이 `true` 일 때만 태그 run 이 게시한다.
-이때는 5단계의 태그 run 에서 게시 단계가 success 인지 확인하고, 이어서 `verify-release.mjs` 를 실행한다.
+CI 게시는 2026-12-07 부터 켜져 있다(저장소 변수 `NPM_TRUSTED_PUBLISHING` 이 `true`). 기본 경로다.
+태그 run 의 `Publish to npm` 단계가 토큰 없이 OIDC 로 게시한다. v0.25.0 이 이 경로로 처음 게시됐다.
+
+등록한 Trusted Publisher 값:
+
+- 저장소: `jon890/nhncloud-cli`
+- 워크플로: `release.yml`
+- environment: 없음
+
+등록 방법은 npm 웹사이트의 패키지 Access 설정이나 `npm trust github` 명령이다.
+두 방법 모두 2단계 인증 확인을 기다리므로 `!` 로 실행하지 말고, 웹사이트나 직접 연 터미널에서 한다.
+
+절차: 5단계의 태그 run 에서 `Publish to npm` 단계가 success 인지 확인하고, 이어서 `verify-release.mjs` 를 실행한다.
