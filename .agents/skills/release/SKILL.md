@@ -5,7 +5,7 @@ description: "nhncloud-cli 새 버전을 main 에서 태그, GitHub Release, npm
 
 # /release로 nhncloud-cli 릴리스
 
-**목표: 직전 태그 이후 main 의 변경을 검증하고, 새 버전의 태그와 한국어 GitHub Release 를 만든 뒤 사용자가 npm 게시를 마칠 수 있게 한다.**
+**목표: 직전 태그 이후 main 의 변경을 검증하고, 새 버전의 태그와 한국어 GitHub Release 를 만든 뒤 npm 게시까지 확인한다.**
 
 - 입력은 새 semver 버전과, 직전 태그 이후의 커밋·머지된 PR·닫힌 이슈다.
 - 산출은 bump 커밋, `v$VERSION` 태그, GitHub Release, 태그 run 의 npm 게시다. 변수가 꺼졌으면 사용자에게 안내한 `npm publish` 명령이다.
