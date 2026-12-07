@@ -64,6 +64,7 @@ nhncloud deploy binaries --binary-group <key> --artifact-id <id> --json
 `deploy binary-groups --json`은 `binaryGroups` wrapper를 언랩한 배열이다.
 `deploy scenarios --json`은 시나리오 배열이며, `--quiet`은 시나리오 ID를 한 줄씩 출력한다.
 `deploy binaries --json`은 `{ totalCount, binaries }` 객체다.
+`deploy binaries --page-num <n>`은 조회할 페이지 번호를 지정한다. 1 이상의 정수를 받는다.
 
 ## 배포 이력
 
@@ -78,6 +79,7 @@ nhncloud deploy histories --artifact-id <id> --deploy-key <key> --json
 하나만 주면 빠진 종료일은 오늘, 빠진 시작일은 종료일의 1개월 전이다.
 기간은 1년보다 짧아야 하고, 시작일이 종료일의 1년 전과 같거나 이르면 요청 전에 종료 코드 3으로 거부한다.
 `--page-size`는 1 이상 100 이하이고 기본은 20이다.
+`--page-num <n>`은 조회할 페이지 번호를 지정하며 기본은 1이다. `--all`이나 `--deploy-key`와 함께 쓸 수 없다.
 
 `--all`은 기간 안의 모든 페이지를 모은다.
 `--deploy-key`는 기간 안의 페이지를 차례로 찾아 그 한 건만 보이고, 없으면 종료 코드 3이다. `--result`와 함께 쓸 수 없다.
