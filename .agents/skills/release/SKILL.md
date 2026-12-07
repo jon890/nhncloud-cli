@@ -5,10 +5,10 @@ description: "nhncloud-cli 새 버전을 main 에서 태그, GitHub Release, npm
 
 # /release로 nhncloud-cli 릴리스
 
-**목표: 직전 태그 이후 main 의 변경을 검증하고, 새 버전의 태그와 한국어 GitHub Release 를 만든 뒤 사용자가 npm 게시를 마칠 수 있게 한다.**
+**목표: 직전 태그 이후 main 의 변경을 검증하고, 새 버전의 태그와 한국어 GitHub Release 를 만든 뒤 npm 게시까지 확인한다.**
 
 - 입력은 새 semver 버전과, 직전 태그 이후의 커밋·머지된 PR·닫힌 이슈다.
-- 산출은 bump 커밋, `v$VERSION` 태그, GitHub Release, 사용자에게 안내한 `npm publish` 명령이다.
+- 산출은 bump 커밋, `v$VERSION` 태그, GitHub Release, 태그 run 의 npm 게시다. 변수가 꺼졌으면 사용자에게 안내한 `npm publish` 명령이다.
 - 어느 단계든 실패하면 그 자리에서 멈추고 사용자에게 보고한다.
 
 ## 워크플로우 개요
@@ -20,7 +20,7 @@ description: "nhncloud-cli 새 버전을 main 에서 태그, GitHub Release, npm
 | 3 | 문서 동기화 | `node .agents/skills/release/scripts/doc-sync-check.mjs` 가 종료 코드 0 으로 끝난다 |
 | 4 | 버전 범프 | bump 커밋이 `origin/main` 에 push 됐다 |
 | 5 | 태그와 GitHub Release | 태그가 push 됐고 태그 run 이 success 이며 Release 가 만들어졌다 |
-| 6 | npm 게시 | `node .agents/skills/release/scripts/verify-release.mjs $VERSION` 이 종료 코드 0 으로 끝난다 |
+| 6 | npm 게시 | CI 경로면 태그 run 의 `Publish to npm` 단계가 success, 로컬 경로면 사용자가 게시를 마쳤다. 두 경우 모두 `node .agents/skills/release/scripts/verify-release.mjs $VERSION` 이 종료 코드 0 으로 끝난다 |
 | 7 | 남은 이슈 처리 | 2단계에서 확정한 열린 이슈를 닫았다. 없으면 건너뛴다 |
 
 아래 블록은 다음 변수를 전제로 한다. 1단계에서 한 번 채운다.
@@ -129,15 +129,18 @@ gh release create "$TAG" --title "$TAG: 요약" --notes-file "$NOTES"
 
 ## 6. npm 게시
 
-계정의 2단계 인증 때문에 사용자가 직접 게시해야 한다.
-게시 경로와 절차는 [references/publish.md](references/publish.md) 를 읽고 수행한다.
+기본 경로는 CI 게시다. 5단계의 태그 run 이 `Publish to npm` 단계로 토큰 없이 OIDC 로 게시한다(저장소 변수 `NPM_TRUSTED_PUBLISHING` 이 `true`).
+경로는 변수로 고르고, 절차는 [references/publish.md](references/publish.md) 를 읽고 수행한다.
+
+- 변수가 `true` 면 태그 run 의 `Publish to npm` 단계가 success 인지 확인한다.
+- 변수가 꺼졌으면 그 단계는 skipped 이므로 success 를 요구하지 않는다. 로컬 게시 예비 경로를 마친 뒤 아래 스크립트로 확인한다.
 
 ```bash
 node .agents/skills/release/scripts/verify-release.mjs "$VERSION"
 ```
 
 - 종료 코드 0 이면 통과다. registry 반영 대기와 Release 본문 점검을 이 스크립트가 맡는다.
-- 사용자의 완료 알림만으로 7단계로 가지 않는다.
+- 경로에 맞는 게시 확인(CI 는 `Publish to npm` success, 로컬은 사용자가 게시를 마쳤다는 확인)과 이 스크립트의 종료 코드 0 이 모두 있어야 7단계로 간다.
 - Release 본문에 백슬래시 잔재가 있어 실패했으면 `$NOTES` 파일을 고쳐 `gh release edit "$TAG" --notes-file "$NOTES"` 로 다시 올린 뒤 스크립트를 다시 실행한다.
 - Release 페이지는 `https://github.com/jon890/nhncloud-cli/releases/tag/$TAG` 에서 확인한다.
 
