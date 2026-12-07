@@ -5,7 +5,7 @@ on:
     tags: ["v*"]
 
 env:
-  NODE_VERSION: "20"
+  NODE_VERSION: "22"
 
 # id-token 은 npm Trusted Publishing(OIDC)을 켰을 때만 쓰인다.
 permissions:
@@ -82,7 +82,7 @@ jobs:
               ;;
           esac
 
-      # Trusted Publishing 은 npm CLI 11.5.1 이상이 필요한데 Node 20 에는 npm 10.x 가 번들돼 있다.
+      # Trusted Publishing 은 npm CLI 11.5.1 이상이 필요한데 Node 22 에는 npm 10.x 가 번들돼 있다.
       - name: Upgrade npm for Trusted Publishing
         if: vars.NPM_TRUSTED_PUBLISHING == 'true'
         run: npm install -g npm@^11.5.1

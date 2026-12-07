@@ -33,7 +33,7 @@ nhncloud skills install
 
 ## 빠른 시작
 
-Node.js 20.18.1 이상이 필요해요.
+Node.js 22.12.0 이상이 필요해요.
 
 ### 1. 설치해요
 

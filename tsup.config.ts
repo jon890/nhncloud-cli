@@ -10,7 +10,7 @@ if (typeof version !== "string") {
 export default defineConfig({
   entry: ["src/index.ts"],
   format: ["cjs"],
-  target: "node20",
+  target: "node22",
   clean: true,
   banner: { js: "#!/usr/bin/env node" },
   define: { __NHNCLOUD_CLI_VERSION__: JSON.stringify(version) },
