@@ -84,14 +84,18 @@ Codex 에서는 `$nhncloud-cli` 로 스킬을 부를 수 있다.
 첫 설정은 `nhncloud configure`로 한다.
 대화형 마법사가 profile, UAK, 서비스별 자격증명을 묻고 저장 전 연결을 테스트한다.
 
-공공망 profile에는 `~/.nhncloud/credentials.json`의 해당 profile 블록에 `"environment": "gov"`를 명시한다.
-기존 profile은 이 필드를 생략하면 일반망을 사용한다.
+새 profile의 망은 `configure`가 정한다.
+대화형은 새 profile이면 「공공망(gov) profile 인가요?」를 묻고(기본 일반망), `--environment private|gov`를 주면 묻지 않는다.
+공공망을 고르면 profile 블록에 `"environment": "gov"`를 저장하고, 일반망은 이 필드를 생략한다.
+기존 profile은 저장된 망을 그대로 쓴다. 다른 망을 주면 종료 코드 3으로 끝나고 아무것도 저장하지 않으므로, 다른 망은 새 profile로 만든다.
+`--environment`는 `private`, `gov`만 받는다(`real`도 종료 코드 3).
 공공망에서 주소가 확인되지 않은 API는 호출하지 않는다.
-`configure`의 연결 테스트는 profile의 망 주소를 사용한다. `configure`는 망을 묻지 않으므로, 새 공공망 profile은 `--no-verify`로 저장하고 profile에 `environment`를 추가한 뒤 조회 명령이나 `configure`로 다시 확인한다.
+`configure`의 연결 테스트는 profile의 망 주소를 사용한다.
 
 ```bash
 nhncloud configure
 nhncloud configure --profile staging
+nhncloud configure --profile gov-project --environment gov
 ```
 
 CI나 자동화에서는 flag로 비대화형 저장을 한다.
@@ -104,6 +108,7 @@ nhncloud configure \
   --skm-appkey <appkey> \
   --rds-mysql-appkey <appkey> \
   --dnsplus-appkey <appkey> \
+  --pipeline-appkey <appkey> \
   --no-verify
 ```
 
@@ -292,7 +297,7 @@ nhncloud commands --json | jq '.commands[] | select(.path=="nks cluster list")'
 
 | 확인 방식 | 명령 |
 |---|---|
-| TTY 여부와 관계없이 `--yes` 필수 | `apigateway stage update`, `apigateway stage import-resources`, `apigateway stage deploy create`, `apigateway stage deploy rollback`, `apigateway resource set-path-plugin`, `apigateway resource set-method-plugin` (`--dry-run` 제외), `loadbalancer ipacl delete`, `loadbalancer ipacl target add` (`--dry-run` 제외), `loadbalancer ipacl target remove` (별칭 `delete`), `loadbalancer set-ipacl`, `loadbalancer clear-ipacl`, `loadbalancer listener create`, `loadbalancer listener delete`, `loadbalancer pool create`, `loadbalancer pool delete`, `loadbalancer pool member create`, `loadbalancer pool member delete`, `loadbalancer healthmonitor create`, `loadbalancer healthmonitor delete`, `loadbalancer l7policy create`, `loadbalancer l7policy delete`, `loadbalancer l7policy rule create`, `loadbalancer l7policy rule delete`, `loadbalancer certificate upload` (모두 `--dry-run` 제외), `network security-group delete`, `network security-group rule delete`, `instance security-group add`, `instance security-group remove`, `skm key delete`, `skm key purge`, `skm keystore delete`, `skm keystore auth delete`, `skm keystore auth purge`, `skm secret patch` (`--yes` 없으면 미리보기), `rds-mysql schema create`, `rds-mysql user create`, `rds-mysql user update`, `rds-mysql user delete`, `rds-mysql parameter-group copy`, `rds-mysql parameter-group set-parameters`, `rds-mysql parameter-group reset`, `rds-mysql instance set-parameter-group`, `rds-mysql instance rebuild`, `rds-mysql binlog purge`, `rds-mysql storage expand`, `rds-mysql ha pause`, `rds-mysql ha resume`, `rds-mysql ha repair`, `rds-mysql ha split` (`--yes` 없으면 미리보기), `dnsplus recordset create`, `dnsplus recordset delete` (`--dry-run` 제외), `privatedns zone create`, `privatedns zone update`, `privatedns zone delete`, `privatedns record create`, `privatedns record update`, `privatedns record delete` (모두 `--dry-run` 제외) |
+| TTY 여부와 관계없이 `--yes` 필수 | `apigateway stage update`, `apigateway stage import-resources`, `apigateway stage deploy create`, `apigateway stage deploy rollback`, `apigateway resource set-path-plugin`, `apigateway resource set-method-plugin` (`--dry-run` 제외), `loadbalancer ipacl delete`, `loadbalancer ipacl target add` (`--dry-run` 제외), `loadbalancer ipacl target remove` (별칭 `delete`), `loadbalancer set-ipacl`, `loadbalancer clear-ipacl`, `loadbalancer listener create`, `loadbalancer listener delete`, `loadbalancer pool create`, `loadbalancer pool delete`, `loadbalancer pool member create`, `loadbalancer pool member delete`, `loadbalancer healthmonitor create`, `loadbalancer healthmonitor delete`, `loadbalancer l7policy create`, `loadbalancer l7policy delete`, `loadbalancer l7policy rule create`, `loadbalancer l7policy rule delete`, `loadbalancer certificate upload` (모두 `--dry-run` 제외), `network security-group delete`, `network security-group rule delete`, `instance security-group add`, `instance security-group remove`, `skm key delete`, `skm key purge`, `skm keystore delete`, `skm keystore auth delete`, `skm keystore auth purge`, `skm secret patch` (`--yes` 없으면 미리보기), `rds-mysql schema create`, `rds-mysql user create`, `rds-mysql user update`, `rds-mysql user delete`, `rds-mysql parameter-group copy`, `rds-mysql parameter-group set-parameters`, `rds-mysql parameter-group reset`, `rds-mysql instance set-parameter-group`, `rds-mysql instance rebuild`, `rds-mysql binlog purge`, `rds-mysql storage expand`, `rds-mysql ha pause`, `rds-mysql ha resume`, `rds-mysql ha repair`, `rds-mysql ha split` (`--yes` 없으면 미리보기), `dnsplus recordset create`, `dnsplus recordset delete` (`--dry-run` 제외), `privatedns zone create`, `privatedns zone update`, `privatedns zone delete`, `privatedns record create`, `privatedns record update`, `privatedns record delete` (모두 `--dry-run` 제외), `pipeline execute` (`--dry-run` 제외. 재실행은 중복 배포라 timeout·연결 끊김·HTTP 5xx 처럼 결과를 모르면 콘솔 실행 이력을 확인하기 전에 다시 실행하지 않는다) |
 | 비대화형 환경에서는 `--yes` 필수, TTY에서는 확인 질문 | `instance delete`, `floatingip delete`, `nks cluster delete`, `nks cluster addon remove`, `nks nodegroup delete`, `ncs template delete`, `ncs template version delete`, `ncs workload delete` |
 | 확인 질문과 `--yes` 없음 | `instance keypair delete`, `loadbalancer ipacl target update`, `deploy run`, `nks cluster resize --nodes-to-remove`, `nks nodegroup upgrade`, `ncs workload update` (PUT 전체 교체), `instance volume detach`, `instance resize`, `instance stop`, `instance reboot`, `nks nodegroup update-flavor`, `nks cluster set-ipacl`, `nks cluster set-control-plane-log`, `nks cluster update-sgw`, `ncs workload patch` (JSON Patch `remove` 포함 가능), `nks nodegroup stop-node` (지정 노드 중지), `ncs workload pause` (workload 일시정지), `ncs workload restart` (task 재시작), `instance resize-confirm` (새 flavor로 고정, 이후 `resize-revert` 불가), `skm secret update` (기밀 데이터 값 교체), `skm keystore update` (실행 위치가 키를 쓰지 못하게 될 수 있으므로 먼저 `skm confirm`) |
 

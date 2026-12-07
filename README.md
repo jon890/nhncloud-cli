@@ -51,10 +51,24 @@ npm install -g @bifos/nhncloud-cli
 nhncloud configure
 ```
 
-인스턴스, 네트워크 같은 IaaS 명령을 쓴다면 두 값을 특히 조심해 주세요.
+새 profile 을 만들면 먼저 공공망(gov) profile 인지 물어봐요. 기본은 일반망이에요.
+`--environment private`(일반망) 또는 `--environment gov`(공공망)를 주면 이 질문을 건너뛰어요.
+이미 있는 profile 의 망은 바꿀 수 없어요. 다른 망은 새 profile 이름으로 설정해 주세요.
 
-- "API 비밀번호"(`--iaas-password`)는 콘솔 로그인 비밀번호가 아니라 IAM 의 **API 비밀번호**예요. IAM 사용자 상세 페이지의 "API 비밀번호 설정"에서 따로 발급해요.
-- "IAM username"(`--iaas-username`)은 계정 이메일이나 IAM 계정 ID 예요. tenantId 와 비슷하게 생긴 UUID 형태의 "API 사용자 ID"가 아니에요.
+```bash
+nhncloud configure --profile gov-project --environment gov   # 대화형, 망 질문만 건너뜀
+NHNCLOUD_UAK_SECRET=<uak-secret> nhncloud configure --profile gov-project --environment gov --uak-id <uak-id>   # 비대화형
+```
+
+인스턴스, 네트워크 같은 IaaS 명령을 쓴다면 세 값을 콘솔에서 확인해 주세요.
+프로젝트 콘솔의 Compute → Instance 화면 오른쪽 위 "API 엔드포인트 설정"을 열면 돼요.
+
+- "tenantId"(`--iaas-tenant-id`)는 그 창 맨 위의 **테넌트 ID** 예요.
+- "API 비밀번호"(`--iaas-password`)는 콘솔 로그인 비밀번호가 아니에요. 같은 창의 "API 비밀번호 설정"에서 따로 정한 값이에요.
+- "IAM username"(`--iaas-username`)은 콘솔 로그인 계정 ID(이메일 형식)나 IAM 계정 ID 예요. tenantId 와 비슷하게 생긴 UUID 형태의 "API 사용자 ID"가 아니에요.
+- 공공망 profile 은 조직 전용 공공망 콘솔에서 같은 값을 확인해요.
+
+콘솔 메뉴 이름은 바뀔 수 있어요. 최신 위치는 [IaaS 토큰 공식 문서의 「사전 작업」](https://docs.nhncloud.com/ko/nhncloud/ko/public-api/iaas-token/)에서 확인해 주세요.
 
 나머지 입력 항목은 [IaaS 가이드](skills/nhncloud-cli/references/iaas.md)에 있어요.
 공공기관용 NHN Cloud 설정은 [공통 가이드](skills/nhncloud-cli/references/common.md)에 있어요.
@@ -113,6 +127,7 @@ CLI 를 새 버전으로 올린 뒤에는 `nhncloud skills update` 를 한 번 �
 | Secure Key Manager | `nhncloud skm` | [SKM](skills/nhncloud-cli/references/skm.md) |
 | RDS for MySQL | `nhncloud rds-mysql` | [RDS for MySQL](skills/nhncloud-cli/references/rds-mysql.md) |
 | DNS Plus | `nhncloud dnsplus` | [DNS Plus](skills/nhncloud-cli/references/dnsplus.md) |
+| Pipeline | `nhncloud pipeline` | [Pipeline](skills/nhncloud-cli/references/pipeline.md) |
 | 설정과 진단 | `nhncloud configure`, `nhncloud doctor`, `nhncloud skills` | [공통](skills/nhncloud-cli/references/common.md) |
 
 Load Balancer TLS 인증서는 공용망과 공공망 모두 key-manager 에 저장해요.
@@ -179,9 +194,11 @@ nhncloud dnsplus zone list                                    # DNS Plus 존 목
 nhncloud dnsplus recordset list --zone example.com            # 존의 레코드 세트 목록
 nhncloud dnsplus recordset create --zone example.com --name www.example.com --type A --value 192.0.2.10 --dry-run   # 보낼 요청 미리보기
 nhncloud dnsplus recordset create --zone example.com --name www.example.com --type A --value 192.0.2.10 --yes       # 같은 이름이 없을 때만 생성
+nhncloud pipeline execute <pipeline-name> --dry-run          # Pipeline 수동 실행 전에 보낼 요청 미리보기
+nhncloud pipeline execute <pipeline-name> --yes              # Pipeline 수동 실행
 ```
 
-삭제처럼 되돌리기 어려운 일부 명령은 `--yes` 를 붙여야 실행돼요. 비대화형 환경에서 `--yes` 가 없으면 API 를 호출하기 전에 끝나요. `dnsplus recordset create`·`delete` 와 `privatedns` 의 zone·record 생성·수정·삭제는 `--yes` 나 `--dry-run` 이 없으면 API 를 호출하기 전에 끝나요. `rds-mysql` 쓰기 명령과 `skm secret patch` 는 `--yes` 가 없으면 바뀔 내용만 보여 주는 미리보기로 끝나요.
+삭제처럼 되돌리기 어려운 일부 명령은 `--yes` 를 붙여야 실행돼요. 비대화형 환경에서 `--yes` 가 없으면 API 를 호출하기 전에 끝나요. `dnsplus recordset create`·`delete` 와 `privatedns` 의 zone·record 생성·수정·삭제, `pipeline execute` 는 `--yes` 나 `--dry-run` 이 없으면 API 를 호출하기 전에 끝나요. `rds-mysql` 쓰기 명령과 `skm secret patch` 는 `--yes` 가 없으면 바뀔 내용만 보여 주는 미리보기로 끝나요.
 확인 없이 바로 실행되는 변경 명령도 있으니, 에이전트에게 맡기기 전에 [공통 가이드](skills/nhncloud-cli/references/common.md)의 「되돌릴 수 없는 명령」 절을 먼저 봐 주세요.
 
 명령과 옵션은 `--help` 로 볼 수 있어요.
