@@ -71,6 +71,7 @@ function httpErrorResponse(status: number, body: string) {
   const response = new Response(body, { status, headers: { "Content-Type": "application/json" } });
   const request = new Request(`${realBase}/db-instances`);
   const error = new HTTPError(response, request, {} as never);
+  error.data = body; // ky 2 는 던지기 전에 본문을 data 에 담는다.
   return {
     json: async () => {
       throw error;

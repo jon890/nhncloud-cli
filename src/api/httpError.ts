@@ -6,14 +6,28 @@ import { sanitizeForTerminal } from "../utils/terminal.js";
 
 /**
  * HTTP 오류 응답의 본문을 JSON 으로 읽는다. 본문이 비었거나 JSON 이 아니면 undefined 를 돌려준다.
- * 본문 해석은 각 서비스가 맡는다. 원본 응답을 소비하지 않도록 복제본을 읽는다.
+ * 본문 해석은 각 서비스가 맡는다.
+ * ky 2 는 오류를 던지기 전에 본문을 소비해 `data` 에 둔다. JSON content-type 이면 파싱된 값, 아니면 문자열이다.
  */
 export async function readHttpErrorBody(err: HTTPError): Promise<unknown> {
+  const data = err.data;
+  if (typeof data !== "string") return data;
   try {
-    return await err.response.clone().json();
+    return JSON.parse(data) as unknown;
   } catch {
     return undefined;
   }
+}
+
+/** cause 를 따라 내려가 비어 있지 않은 가장 안쪽 메시지를 찾는다. ky 2 의 NetworkError 는 원인을 두 겹 안에 둔다. */
+function innermostCauseMessage(err: Error): string | undefined {
+  let found: string | undefined;
+  let current: unknown = err.cause;
+  for (let depth = 0; current instanceof Error && depth < 5; depth++) {
+    if (current.message !== "") found = current.message;
+    current = current.cause;
+  }
+  return found;
 }
 
 /**
@@ -46,10 +60,10 @@ export function toNhnCloudCliError(err: unknown): NhnCloudCliError {
 
   if (err instanceof Error) {
     // fetch 의 연결 실패는 "fetch failed" 만 담고 실제 원인(ECONNREFUSED, 프록시 거절 등)은 cause 에 둔다.
-    const cause = err.cause;
-    if (cause instanceof Error && cause.message !== "" && cause.message !== err.message) {
+    const cause = innermostCauseMessage(err);
+    if (cause !== undefined && cause !== err.message) {
       return new NhnCloudCliError(
-        `${err.message} (${sanitizeForTerminal(cause.message)})`,
+        `${err.message} (${sanitizeForTerminal(cause)})`,
         EXIT_API_ERROR,
       );
     }

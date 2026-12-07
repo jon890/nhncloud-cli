@@ -16,11 +16,14 @@ function makeHttpError(status: number, body?: string): HTTPError {
     statusText: status === 500 ? "Internal Server Error" : undefined,
     headers: body === undefined ? undefined : { "Content-Type": "application/json" },
   });
-  return new HTTPError(
+  const error = new HTTPError(
     response,
     new Request("https://example.com/v3/appkey/logs/cursor"),
     {} as never,
   );
+  // ky 2 는 던지기 전에 본문을 data 에 담는다.
+  error.data = body === undefined || body === "" ? undefined : body;
+  return error;
 }
 
 describe("toLogncrashError", () => {

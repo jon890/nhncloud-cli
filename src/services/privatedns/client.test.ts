@@ -26,7 +26,10 @@ function reply(method: "get" | "post" | "put", value: unknown): void {
 
 function makeHttpError(status: number, body?: string): HTTPError {
   const response = new Response(body, { status });
-  return new HTTPError(response, new Request(`${endpoint}/privatedns/zones`), {} as never);
+  const error = new HTTPError(response, new Request(`${endpoint}/privatedns/zones`), {} as never);
+  // ky 2 는 던지기 전에 본문을 data 에 담는다.
+  error.data = body === undefined || body === "" ? undefined : body;
+  return error;
 }
 
 describe("PrivateDnsClient 경로와 본문", () => {
