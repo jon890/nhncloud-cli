@@ -195,6 +195,11 @@ nhncloud rds-mysql instance delete <db-instance-id> --yes --wait
 - 명령: `create`, `replicate`, `modify`, `start`, `stop`, `restart`, `promote`, `delete`, `enable-deletion-protection`, `disable-deletion-protection`, `enable-public-access`, `disable-public-access`. 조회는 `network`, `maintenances`다.
 - `create`: 필수는 `--name`, `--flavor-id`, `--db-version`, `--port`, `--user-name`, `--parameter-group-id`, `--subnet-id`, `--availability-zone`, `--storage-type`, `--storage-size`, `--backup-period`, `--backup-schedule`(하나 이상)이다. DB 사용자 비밀번호는 `user create`처럼 `--password-file`이나 표준 입력으로만 받고 어디에도 출력하지 않는다. 고가용성은 `--high-availability`와 `--candidate-name`(필수), `--ping-interval`이다. 스토리지 자동 확장은 `--autoscale`에 `--autoscale-threshold`(50~95), `--autoscale-max-size`(4096 이하), `--autoscale-cooldown`(10~1440)을 모두 준다. 백업 스케줄은 `HH:MM[:SS]@window`(window: `30m`, `1h`, `1h30m`, `2h`, `2h30m`, `3h`)다. 사양, 서브넷, 엔진 버전, 스토리지 유형이 목록에 없거나 파라미터 그룹의 엔진 버전이 다르면 종료 코드 3이다.
 - `replicate`: Primary(`MASTER`)에서만 한다. `--name`과 `--availability-zone`만 필수이고 나머지는 서버 기본값을 따른다. 스토리지·백업 옵션은 `create`와 같다.
+- `instance create`와 `instance replicate`는 다음 옵션을 공통으로 받는다.
+  - `--public-access`는 새 DB 인스턴스의 외부 접속을 허용한다. 기본 설정에서는 외부 접속이 꺼져 있다.
+  - `--user-group-id <id>`는 알림을 받을 사용자 그룹 UUID를 지정한다. 여러 번 지정할 수 있다.
+  - `--default-notification`은 새 DB 인스턴스에 기본 알림을 적용한다.
+  - `--deletion-protection`은 삭제 보호를 켠 채 새 DB 인스턴스를 만든다.
 - `modify`: 이름(`--name`), Standby 이름(`--candidate-name`), `--description`, `--port`, `--flavor-id`, `--slow-query-analysis`·`--no-slow-query-analysis`, `--security-group-id`(여러 번, 현재 목록을 대체)만 받는다. 파라미터 그룹은 `instance set-parameter-group`으로 바꾼다. 현재 값과 같은 항목은 보내지 않고 모두 같으면 요청하지 않는다. 포트와 사양을 바꾸면 재시작이 따를 수 있다. `--backup`, `--online-failover`, `--wait-replication-delay`, `--read-only`는 재시작이 따를 때의 동작이다.
 - `restart`: `--online-failover`(고가용성만), `--backup`, `--wait-replication-delay`, `--read-only`, `--os-restart`를 받는다. `--force`는 MySQL이 정상 동작하지 않을 때 쓰는 강제 재시작이다. 10분 안에 종료하지 않으면 가상 머신을 강제로 재부팅해 일부 트랜잭션이 유실되고 데이터 볼륨이 손상될 수 있다. 고가용성 DB 인스턴스는 `--force`를 쓸 수 없고(종료 코드 3), 다른 재시작 옵션과 `--wait`를 함께 쓸 수 없다. 응답에 작업이 없어 `instance get`으로 상태를 본다.
 - `start`는 중지된 DB 인스턴스를, `stop`은 사용 가능한 DB 인스턴스를 대상으로 한다. 이미 원하는 상태면 요청하지 않는다. 정지하면 접속할 수 없고 고가용성은 일시 중지된다.
@@ -229,6 +234,7 @@ nhncloud rds-mysql log-file export <db-instance-id> --file <log-file-name> --ten
 - `backup delete`는 복구할 수 없고, 이 백업을 기준으로 한 시점 복원이나 증분 백업이 안 될 수 있다.
 - `backup-info update`는 `--backup-period`(0에서 730까지), `--backup-retry-count`(0에서 10까지), `--ftwrl-wait-timeout`(0에서 21600까지), `--backup-region`, `--backup-lock`·`--no-backup-lock`, `--backup-schedule`(여러 번)만 받고 지정한 항목 중 현재 값과 다른 것만 보낸다. 모두 같으면 요청하지 않는다. 보관 기간을 줄이면 경고한다.
 - 복원 명령 세 가지(`backup restore`, `restore point-in-time`, `restore from-object-storage`)는 원본을 바꾸지 않고 새 DB 인스턴스를 만든다. `--name`만 필수이고 사양(`--flavor-id`), 포트, 파라미터 그룹, 서브넷, 가용성 영역, 스토리지, 백업 설정, 고가용성, 보안 그룹은 지정한 것만 보내며 나머지는 원본 값을 따른다. 오브젝트 스토리지에서 복원은 원본이 없어 이 값들을 모두 지정한다. 스토리지·백업·고가용성 옵션은 `instance create`와 같다.
+- 복원할 때도 `instance create`와 같이 `--public-access`, `--user-group-id <id>`, `--default-notification`, `--deletion-protection`으로 새 DB 인스턴스의 접속과 알림, 삭제 보호를 설정할 수 있다.
 - `restore point-in-time --time`은 시간대가 있는 ISO 8601(`2026-01-31T09:00:00+09:00`, `...Z`)이다. `restore info`의 범위 밖이면 종료 코드 3이다. `--time`을 생략하면 복원 가능한 가장 최근 시점이다. 바이너리 로그 복원은 `--backup-id`, `--binlog-file`, `--binlog-position`을 모두 준다.
 - 오브젝트 스토리지 API 비밀번호는 `--password-file`이나 표준 입력으로만 받고 어디에도 출력하지 않는다. `--tenant-id`는 32자리 16진수여야 한다. 같은 경로의 기존 파일을 덮어쓸 수 있으니 `--object-path`를 확인한다.
 - `certificate list`는 CA·인증서·키 파일 목록이다. `certificate export --type`은 `ca`, `cert`, `key`(여러 번)이며 `key`는 경고한다.
@@ -262,7 +268,13 @@ nhncloud rds-mysql event list --last 1d --category instance --keyword failover
 - 보안 그룹 규칙은 `--direction`(`ingress`, `egress`), `--cidr`, `--port`로 정한다. `--port`는 번호(`3306`), 범위(`3306-3310`), `db`(DB 수신 포트), `all`(전체)이고 문서의 한도인 3306 이상 65535 이하만 받는다. `--ether-type`을 생략하면 CIDR 로 정하고 둘이 어긋나면 종료 코드 3이다. 그룹 생성의 `--rule`은 `방향,CIDR,포트` 한 덩어리다.
 - 모든 주소(`0.0.0.0/0`, `::/0`)에서 들어오는 규칙을 만들거나 바꾸면 DB 가 외부에 노출될 수 있다고 경고한다. 규칙 생성·수정·삭제는 작업(`jobId`)을 돌려주고, 그룹 생성·수정·삭제는 작업이 없어 `--wait`가 없다.
 - DB 인스턴스에 적용된 보안 그룹과 파라미터 그룹의 삭제는 서버가 거절한다. 삭제는 되돌릴 수 없다.
-- 알림 그룹, 사용자 그룹, 이벤트 구독의 `update`는 현재 값을 읽어 지정한 항목만 바꾼다. 목록(`--add-instance`, `--add-user-group`, `--add-member`, `--add-event-code`, `--add-source`와 `--remove-*`)은 현재 목록에 더하고 뺀다. 문서상 생략한 필드는 기본값(꺼짐, 빈 목록)으로 바뀔 수 있어 현재 값을 포함한 전체를 보낸다. 같은 값을 더하면서 빼거나 없는 값을 빼면 종료 코드 3이고, 바뀌는 값이 없으면 요청하지 않는다.
+- 알림 그룹, 사용자 그룹, 이벤트 구독의 `update`는 현재 값을 읽어 지정한 항목만 바꾼다. `--add-*`와 `--remove-*`는 현재 목록에 항목을 더하거나 뺀다. 문서상 생략한 필드는 기본값(꺼짐, 빈 목록)으로 바뀔 수 있어 현재 값을 포함한 전체를 보낸다. 같은 값을 더하면서 빼거나 없는 값을 빼면 종료 코드 3이고, 바뀌는 값이 없으면 요청하지 않는다.
+- `notification-group update`의 `--add-instance <db-instance-id>`는 감시 대상 DB 인스턴스를 추가하고, `--remove-instance <db-instance-id>`는 감시 대상에서 뺀다. 각 옵션을 여러 번 지정할 수 있다.
+- `event-subscription update`에서 다음 옵션은 각각 여러 번 지정할 수 있다.
+  - `--add-event-code <code>`는 구독할 이벤트 코드를 추가하고, `--remove-event-code <code>`는 구독에서 뺀다.
+  - `--add-source <id>`는 구독할 이벤트 소스를 추가하고, `--remove-source <id>`는 지정한 소스 UUID를 구독에서 뺀다.
+- `notification-group update`와 `event-subscription update`는 `--add-user-group <user-group-id>`와 `--remove-user-group <user-group-id>`로 알림을 받을 사용자 그룹을 더하거나 뺀다. 각 옵션을 여러 번 지정할 수 있다.
+- `user-group update`의 `--all-members`는 프로젝트 멤버 전체를 포함한다. `--no-all-members`는 전체 포함을 끄고 현재 멤버 목록을 개별 멤버로 유지한다. 전체를 포함하는 그룹에서 `--add-member`나 `--remove-member`를 쓰려면 `--no-all-members`를 함께 지정한다.
 - 이메일, SMS, 활성 여부는 `--email`·`--no-email`, `--sms`·`--no-sms`, `--enable`·`--disable`이다. `create`의 기본은 모두 켬이다.
 - 알림이 가지 않는 설정(비활성, 이메일과 SMS 모두 끔, 감시 대상 DB 인스턴스나 사용자 그룹 없음)은 `notification-group get`과 쓰기 미리보기에서 경고한다. 알림 그룹이 있어도 감시 대상이 비어 있으면 저장 공간 가득 참 같은 알림이 가지 않는다.
 - `user-group delete`는 그 그룹을 쓰는 알림 그룹과 이벤트 구독을 먼저 찾아 경고한다. 지우면 그 알림을 받는 사람이 사라진다. 멤버 ID 는 `project members`에서 찾고, 프로젝트 멤버가 아니면 종료 코드 3이다. 멤버 정보에는 이메일 주소가 포함될 수 있다.
