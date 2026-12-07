@@ -6,7 +6,10 @@ import { toNetworkWriteError } from "./errors.js";
 
 function makeHttpError(status: number, body?: string): HTTPError {
   const response = new Response(body, { status });
-  return new HTTPError(response, new Request("https://example.com/v2.0/security-group-rules"), {} as never);
+  const error = new HTTPError(response, new Request("https://example.com/v2.0/security-group-rules"), {} as never);
+  // ky 2 는 던지기 전에 본문을 data 에 담는다.
+  error.data = body === undefined || body === "" ? undefined : body;
+  return error;
 }
 
 function neutron(message: string): string {

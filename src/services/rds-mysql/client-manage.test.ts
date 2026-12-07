@@ -169,10 +169,10 @@ describe("RdsMysqlClient v4.0 관리 API", () => {
   });
 
   it("HTTP 오류 본문의 봉투는 RdsMysqlApiError 로 바꾼다", async () => {
-    const response = new Response(JSON.stringify({ header: { resultCode: 80403, resultMessage: "Forbidden", isSuccessful: false } }), {
-      status: 403,
-    });
+    const body = JSON.stringify({ header: { resultCode: 80403, resultMessage: "Forbidden", isSuccessful: false } });
+    const response = new Response(body, { status: 403 });
     const error = new HTTPError(response, new Request(`${base}/backups`), {} as never);
+    error.data = body; // ky 2 는 던지기 전에 본문을 data 에 담는다.
     vi.mocked(ky.get).mockReturnValue({
       json: async () => {
         throw error;

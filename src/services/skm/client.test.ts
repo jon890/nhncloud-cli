@@ -248,6 +248,7 @@ describe("SkmClient 오류 변환", () => {
     const url = `${realBase}/secrets/key-1`;
     const body = JSON.stringify({ header: { isSuccessful: false, resultCode: -1, resultMessage: "Forbidden client" } });
     const error = new HTTPError(new Response(body, { status: 403 }), new Request(url), {} as never);
+    error.data = body; // ky 2 는 던지기 전에 본문을 data 에 담는다.
     vi.mocked(ky.get).mockReturnValue({ json: async () => { throw error; } } as never);
     await expect(client.getSecret("key-1")).rejects.toMatchObject({
       exitCode: EXIT_AUTH_ERROR,
@@ -259,6 +260,7 @@ describe("SkmClient 오류 변환", () => {
     const url = `${realBase}/symmetric-keys/key-1/decrypt`;
     const body = JSON.stringify({ header: { isSuccessful: false, resultCode: -2, resultMessage: "Invalid ciphertext" } });
     const error = new HTTPError(new Response(body, { status: 400 }), new Request(url), {} as never);
+    error.data = body; // ky 2 는 던지기 전에 본문을 data 에 담는다.
     vi.mocked(ky.post).mockReturnValue({ json: async () => { throw error; } } as never);
     await expect(client.decrypt("key-1", "<ciphertext>")).rejects.toMatchObject({
       exitCode: EXIT_API_ERROR,
@@ -269,6 +271,7 @@ describe("SkmClient 오류 변환", () => {
   it("본문이 JSON 이 아닌 HTTP 500 은 공용 변환 결과를 쓴다", async () => {
     const url = `${realBase}/secrets/key-1`;
     const error = new HTTPError(new Response("<html>error</html>", { status: 500 }), new Request(url), {} as never);
+    error.data = "<html>error</html>"; // ky 2 는 JSON 이 아닌 본문을 문자열로 담는다.
     vi.mocked(ky.get).mockReturnValue({ json: async () => { throw error; } } as never);
     await expect(client.getSecret("key-1")).rejects.toMatchObject({
       exitCode: EXIT_API_ERROR,
@@ -350,6 +353,7 @@ describe("SkmClient 키 쓰기", () => {
     const url = `${realBase}/keys/key-1`;
     const body = JSON.stringify({ header: { isSuccessful: false, resultCode: -1, resultMessage: "Key is not scheduled for deletion" } });
     const error = new HTTPError(new Response(body, { status: 400 }), new Request(url, { method: "DELETE" }), {} as never);
+    error.data = body; // ky 2 는 던지기 전에 본문을 data 에 담는다.
     vi.mocked(ky.delete).mockReturnValue({ json: async () => { throw error; } } as never);
     await expect(client.deleteKeyNow("key-1")).rejects.toMatchObject({
       exitCode: EXIT_API_ERROR,

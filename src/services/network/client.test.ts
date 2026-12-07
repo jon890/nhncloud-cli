@@ -128,6 +128,7 @@ describe("NetworkClient 보안그룹 쓰기", () => {
   it("규칙 생성 400 거부는 서버 응답을 담은 오류가 된다", async () => {
     const body = JSON.stringify({ NeutronError: { message: "Must also specify protocol if port range is given.", type: "x", detail: "" } });
     const error = new HTTPError(new Response(body, { status: 400 }), new Request(`${endpoint}/security-group-rules`), {} as never);
+    error.data = body; // ky 2 는 던지기 전에 본문을 data 에 담는다.
     vi.mocked(ky.post).mockReturnValue({ json: async () => { throw error; } } as never);
     await expect(client.createSecurityGroupRule({ security_group_id: "group-1", direction: "ingress", port_range_min: 22 }))
       .rejects.toMatchObject({

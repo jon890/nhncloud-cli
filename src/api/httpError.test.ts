@@ -1,5 +1,6 @@
+import { createServer, type ServerResponse } from "node:http";
 import { afterEach, describe, it, expect } from "vitest";
-import { HTTPError, TimeoutError } from "ky";
+import ky, { HTTPError, TimeoutError } from "ky";
 import { readHttpErrorBody, toNhnCloudCliError } from "./httpError.js";
 import { setRequestTimeoutMs } from "./timeout.js";
 import { NhnCloudCliError } from "../utils/errors.js";
@@ -81,12 +82,15 @@ describe("toNhnCloudCliError", () => {
 });
 
 describe("readHttpErrorBody", () => {
+  /** ky 2 는 본문이 비면 data 를 undefined 로, 아니면 텍스트로 채운 뒤 던진다. */
   function makeBodyError(body: string): HTTPError {
-    return new HTTPError(
+    const err = new HTTPError(
       new Response(body, { status: 400 }),
       new Request("https://example.com"),
       {} as never,
     );
+    err.data = body === "" ? undefined : body;
+    return err;
   }
 
   it("JSON 본문을 객체로 돌려준다", async () => {
@@ -135,5 +139,70 @@ describe("toNhnCloudCliError 연결 실패 원인", () => {
   it("cause 메시지가 비었거나 본 메시지와 같으면 덧붙이지 않는다", () => {
     expect(toNhnCloudCliError(new Error("x", { cause: new Error("") })).message).toBe("x");
     expect(toNhnCloudCliError(new Error("x", { cause: new Error("x") })).message).toBe("x");
+  });
+});
+
+describe("실제 ky 요청의 오류 변환", () => {
+  async function withServer(
+    handler: (res: ServerResponse) => void,
+    run: (base: string) => Promise<void>,
+  ): Promise<void> {
+    const server = createServer((_req, res) => handler(res));
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const address = server.address();
+    const port = typeof address === "object" && address !== null ? address.port : 0;
+    try {
+      await run(`http://127.0.0.1:${port}`);
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  }
+
+  async function catchKyError(url: string): Promise<unknown> {
+    try {
+      await ky.get(url, { retry: 0 }).json();
+    } catch (err) {
+      return err;
+    }
+    throw new Error("요청이 실패하지 않았다.");
+  }
+
+  it("JSON 오류 본문을 읽는다", async () => {
+    await withServer(
+      (res) => {
+        res.writeHead(400, { "content-type": "application/json" });
+        res.end('{"header":{"resultCode":1}}');
+      },
+      async (base) => {
+        const err = await catchKyError(`${base}/x`);
+        expect(err).toBeInstanceOf(HTTPError);
+        expect(await readHttpErrorBody(err as HTTPError)).toEqual({ header: { resultCode: 1 } });
+      },
+    );
+  });
+
+  it("content-type 이 JSON 이 아니어도 JSON 본문이면 읽는다", async () => {
+    await withServer(
+      (res) => {
+        res.writeHead(500, { "content-type": "text/plain" });
+        res.end('{"a":1}');
+      },
+      async (base) => {
+        expect(await readHttpErrorBody((await catchKyError(`${base}/x`)) as HTTPError)).toEqual({ a: 1 });
+      },
+    );
+  });
+
+  it("연결이 거절되면 가장 안쪽 원인을 덧붙인다", async () => {
+    let closedBase = "";
+    await withServer(
+      (res) => res.end(),
+      async (base) => {
+        closedBase = base;
+      },
+    );
+    const result = toNhnCloudCliError(await catchKyError(`${closedBase}/x`));
+    expect(result.message).toContain("ECONNREFUSED");
+    expect(result.exitCode).toBe(EXIT_API_ERROR);
   });
 });
