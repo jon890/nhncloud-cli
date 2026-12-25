@@ -35,7 +35,7 @@ export function withRdsMysqlOptions(command: Command): Command {
 }
 
 /**
- * ID 인자는 UUID 만 받는다. 이름 해석은 하지 않는다 (docs/flow.md 「RDS for MySQL」).
+ * ID 인자는 UUID 만 받는다. 이름 해석은 하지 않는다 (docs/features/rds-mysql/design.md 「조회」).
  * 앞뒤 공백을 지우지 않고 그대로 거른다.
  */
 export function parseUuidArgument(value: string, label: string): string {

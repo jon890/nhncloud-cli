@@ -154,7 +154,7 @@ export const deleteCommand = withSkmOptions(
 
 /**
  * 인증서 추가에 필요한 유효 기간과 비밀번호를 읽는다.
- * 비밀번호만 끝의 줄바꿈 하나를 지운다 (docs/flow.md 「Secure Key Manager 쓰기」).
+ * 비밀번호만 끝의 줄바꿈 하나를 지운다 (docs/features/skm/design.md 「Secure Key Manager 쓰기」).
  */
 function readCertificateOptions(opts: AuthAddOptions): { lifeTime: number; password: string } {
   if (opts.lifeTime === undefined) {

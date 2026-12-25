@@ -21,9 +21,9 @@
 | 변경 | 반드시 대조할 단일 소스 |
 |---|---|
 | 명령·인수·옵션 | `nhncloud commands --json`, `README.md`, `skills/nhncloud-cli/references/` |
-| 제품 범위·사용자 흐름 | `docs/prd.md`, `docs/flow.md` |
+| 제품 범위·사용자 흐름 | `docs/prd.md`, `docs/flow.md`, `docs/features/` |
 | 디렉터리 책임·의존 방향 | `docs/code-architecture.md` |
-| 자격증명·설정·캐시 | `docs/data-schema.md` |
+| 자격증명·설정·캐시 | `docs/data-schema.md` 목차와 그 코드의 주석 |
 | 직관에 반하는 장기 결정 | `docs/adr/INDEX.md`에서 고른 ADR |
 | 계획·실행·검토 반복 함정 | `docs/pitfalls/INDEX.md`에서 고른 패턴 |
 | 내부 스킬 | `.agents/skills/` |

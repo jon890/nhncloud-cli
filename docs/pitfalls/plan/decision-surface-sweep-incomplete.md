@@ -13,7 +13,7 @@ related: [revise-string-change-cascade-missing, path-migration-agents-missing]
 **Good**: 결정 변경 직후 검색어와 범위를 두 축으로 나눠 훑는다.
 
 - 검색어: 제거한 함수·타입·옵션·설정 키와 도움말·명령 시그니처의 사용자 표면 표기
-- 범위: `docs/prd.md`, `docs/flow.md`, `docs/code-architecture.md`, `docs/adr/`, `README.md`, `skills/`, `AGENTS.md`, 코드와 task
+- 범위: `docs/prd.md`, `docs/flow.md`, `docs/features/`, `docs/code-architecture.md`, `docs/adr/`, `README.md`, `skills/`, `AGENTS.md`, 코드와 task
 
 검색 결과는 현재 동작 설명, 역사적 결정 기록, 같은 문자열의 다른 의미로 분류한다. 현재 설명은 고치고, ADR의 역사적 본문은 보존하되 대체 범위를 표시하며, 동명이의어는 수정하지 않는다.
 

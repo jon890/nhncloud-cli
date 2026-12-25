@@ -27,4 +27,4 @@ ALLOW 그룹에 VPC 사설 대역이 없으면 서비스 접근이 전부 차단
 
 ## 적용 범위
 
-공식 계약은 [Load Balancer API 가이드](https://docs.nhncloud.com/ko/Network/Load%20Balancer/ko/public-api/#ip-acl_6), 실측 제약과 명령 계약은 `docs/flow.md`가 소유한다.
+공식 계약은 [Load Balancer API 가이드](https://docs.nhncloud.com/ko/Network/Load%20Balancer/ko/public-api/#ip-acl_6), 실측 제약과 명령 계약은 [Load Balancer 설계](../features/loadbalancer/design.md)가 소유한다.

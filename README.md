@@ -242,7 +242,8 @@ nhncloud logncrash available-token --json | jq -r '.availableToken'
 | [스킬 문서](skills/nhncloud-cli/SKILL.md) | 에이전트가 읽는 명령 목록과 판단 기준 |
 | [공통 가이드](skills/nhncloud-cli/references/common.md) | 초기 설정, profile, 공공망, 출력 모드, 타임아웃 |
 | [문제 해결](skills/nhncloud-cli/references/troubleshooting.md) | 종료 코드와 증상별 대처 |
-| [docs/data-schema.md](docs/data-schema.md) | 자격증명과 설정 파일 스키마 |
+| [docs/features](docs/flow.md#상세-설계) | 기능별 설계 목록 |
+| [docs/data-schema.md](docs/data-schema.md) | 자격증명, 설정, 캐시 형식을 정의한 코드의 목차 |
 | [docs/code-architecture.md](docs/code-architecture.md) | 코드 구조와 경계 |
 
 ## 문제가 생기면

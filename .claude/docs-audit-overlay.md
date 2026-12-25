@@ -4,7 +4,7 @@
 
 ## 감사 대상
 
-- 제품과 설계: `docs/prd.md`, `docs/flow.md`, `docs/code-architecture.md`, `docs/data-schema.md`, `docs/adr/`
+- 제품과 설계: `docs/prd.md`, `docs/flow.md`, `docs/features/`, `docs/glossary.md`, `docs/code-architecture.md`, `docs/data-schema.md`, `docs/adr/`
 - 사용자 가이드: `README.md`, `skills/nhncloud-cli/SKILL.md`, `skills/nhncloud-cli/references/`
 - 반복 함정: `docs/pitfalls/INDEX.md`, `docs/pitfalls/*/*.md`
 - 하네스: `AGENTS.md`, `.claude/*.md`, `.agents/skills/*/SKILL.md`
