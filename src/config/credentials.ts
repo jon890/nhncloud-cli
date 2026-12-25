@@ -6,6 +6,8 @@ import { NhnCloudCliError } from "../utils/errors.js";
 import { EXIT_CONFIG_ERROR, EXIT_PARAM_ERROR } from "../utils/exit-codes.js";
 import type { Credentials, Config, ServiceCredential, UserAccessKey, IaasCredential, CloudEnvironment } from "./types.js";
 
+// 자격증명(~/.nhncloud/credentials.json, mode 0600)과 일반 설정(~/.nhncloud/config.json)을 읽고 쓴다.
+// 파일 오류와 없는 profile 은 원인을 담은 EXIT_CONFIG_ERROR 로 끝낸다. 파일 형식은 types.ts 가 정의한다.
 const CREDENTIALS_PATH = join(homedir(), ".nhncloud", "credentials.json");
 const CONFIG_PATH = join(homedir(), ".nhncloud", "config.json");
 
@@ -301,7 +303,7 @@ export async function setUserAccessKey(
 
 /**
  * 공공망 profile 에 `environment: "gov"` 를 머지 저장한다.
- * 일반망은 필드를 생략하는 것이 저장 형식이라(data-schema) 아무것도 쓰지 않는다.
+ * 일반망은 필드를 생략하는 것이 저장 형식이라(types.ts 의 environment) 아무것도 쓰지 않는다.
  * 망 변경 거부는 호출하는 configure 가 저장 전에 한다.
  */
 export async function setProfileEnvironment(profileName: string, environment: CloudEnvironment): Promise<void> {
