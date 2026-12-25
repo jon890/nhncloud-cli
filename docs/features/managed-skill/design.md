@@ -11,6 +11,8 @@
 
 Codex 경로는 OpenAI 의 Codex 공식 문서 「Agent Skills」(2026-10-08 확인)를 근거로 한다. Codex 는 사용자 범위 스킬을 `$HOME/.agents/skills` 에서 읽고 심볼릭 링크로 된 스킬 디렉터리를 따라간다.
 `$CODEX_HOME/skills`(기본 `~/.codex/skills`)는 Codex 의 skill-installer 가 쓰는 위치이고 공식 탐색 범위 목록에 없어 다루지 않는다.
+Codex CLI 0.160.1 이 설치된 개발 머신에서 `~/.agents/skills` 아래 다른 CLI 의 관리형 스킬 링크가 실제로 쓰이는 것도 확인했다.
+형제 저장소 dooray-cli 도 같은 두 경로와 같은 보호·복구 규칙을 쓴다. 두 CLI 를 함께 쓰는 사용자는 같은 동작을 기대한다.
 
 ## 상태 조회
 

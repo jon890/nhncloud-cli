@@ -51,7 +51,7 @@ flowchart TD
   zone 을 만들면 서버가 apex 에 SOA 와 NS 를 만들고(2026-10-28 실측, `description` 이 `null`) 이름 해석이 여기에 기대므로 사용자가 고칠 대상이 아니다.
 - zone 에 SOA 와 apex NS 말고 다른 레코드 세트가 있으면 `delete` 는 개수를 알리고 종료 코드 3이다. `--force` 를 함께 주면 지운다.
   API 가이드는 남은 레코드 세트가 어떻게 되는지 적지 않고, 연결된 VPC 의 이름 해석이 한 번에 사라진다.
-- 조회와 PUT 사이에 다른 사용자가 같은 대상을 바꾸면 그 변경을 덮어쓴다. CLI 는 이를 막지 않는다.
+- 조회와 PUT 사이에 다른 사용자가 같은 대상을 바꾸면 그 변경을 덮어쓴다. 서버에 조건부 수정이 없어 막을 수 없다.
 - zone 생성 응답의 상태는 `BUILD` 이고 CLI 는 `ACTIVE` 를 기다리지 않는다. 레코드를 만들기 전에 `privatedns zone get` 으로 상태를 확인한다.
 - 결과를 모르는 실패 뒤에는 `privatedns record list` 나 `zone list` 로 반영 여부를 확인한 뒤 다시 실행한다.
 - `--quiet` 는 `create`, `update` 에서 대상 UUID 를, `delete` 에서 지운 UUID 를 낸다. `--dry-run` 은 보낼 요청을 stdout 에 내고, `--dry-run --quiet` 만 아무것도 내지 않는다.

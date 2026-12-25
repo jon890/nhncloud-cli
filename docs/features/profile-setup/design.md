@@ -11,6 +11,7 @@ profile 은 자격증명과 망(일반망·공공망)을 묶어 이름을 붙인
 
 - profile 을 정하고 공통 UAK(User Access Key)와 필요한 서비스 블록만 저장한다. 대화형은 profile, UAK, 서비스별 appkey·secret 순으로 묻는다.
 - 비대화형 flag 가 하나라도 있으면 prompt 를 열지 않는다.
+- 대화형 입력은 `@inquirer/prompts` 를 쓰고 dooray-cli 저장소의 setup 마법사 패턴을 따른다. 첫 설정이 쉬워지는 이득이 의존성 하나를 더하는 비용보다 크다.
 - 기존 값과 합쳐 한 번에 저장한다(all-or-nothing). 자격증명 파일 권한은 `0600` 이다.
 - 새 profile 은 `--environment private|gov` 로 망을 정한다. 옵션 없이 대화형으로 만들면 「공공망(gov) profile 인가요?」를 한 번 묻는다(기본 일반망). `--environment` 만으로는 비대화형이 되지 않는다.
   사용자에게는 일반망을 `private` 로 보이고 내부 값 `real` 은 옵션으로 받지 않는다.

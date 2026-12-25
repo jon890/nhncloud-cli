@@ -27,6 +27,7 @@ appkey 는 profile 로만 지정하고 명령 단위 오버라이딩을 두지 �
 
 - 플러그인 변경은 경로(`resource-paths`)와 메서드(`resource-methods`)를 나눈 두 명령이다. 설정할 수 있는 플러그인 타입이 경로는 4종, 메서드는 5종으로 다르다.
 - 요청 본문은 API 형식 그대로 JSON 파일로 받는다. 공식 문서의 요청 예시를 그대로 옮겨 쓰게 하려는 것이다. 파일 크기, JSON 형태, 경로 안전성을 확인한 뒤 요청한다.
+- 리소스를 식별하는 `path` 와 `methodType` 은 바꿀 수 없다. 리소스 변경은 스테이지에 가져온 뒤 배포해야 반영된다.
 - 서버가 upsert 이므로 기존 플러그인을 읽어 병합하지 않는다. 보낸 타입만 추가·변경되고 나머지는 남는다.
 - 같은 플러그인 목록의 이름이 위치마다 다르다. 조회 응답은 `resourcePluginList`, 경로 요청은 `pathPluginList`, 메서드 요청은 `methodPluginList` 다.
 - 값의 의미와 무관하게 필수인 필드(`backendEndpointUrl`·`methodName`)는 기존 값을 조회해 채운다.
