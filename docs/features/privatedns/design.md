@@ -5,7 +5,7 @@
 VPC 안에서 쓰는 내부 도메인의 레코드를 콘솔 대신 스크립트와 에이전트가 바꾸는 것이 목적이다.
 
 IaaS Keystone 토큰과 network endpoint 를 쓰고, 경로는 `/v2.0/privatedns/zones` 아래다([ADR-055](../../adr/055-privatedns-write-merge-and-protection.md)).
-일반망은 `kr1`, `kr2`, `kr3`, 공공망은 `kr1` 만 받는다. 다른 region 은 profile 과 region 을 해석한 뒤 토큰 발급 전에 종료 코드 3으로 끝난다.
+지원 region 은 Private DNS API 가이드가 주소를 둔 곳뿐이다. 일반망은 `kr1`, `kr2`, `kr3`, 공공망은 `kr1` 만 받는다. 다른 region 은 profile 과 region 을 해석한 뒤 토큰 발급 전에 종료 코드 3으로 끝난다.
 사용법은 [사용자 가이드](../../../skills/nhncloud-cli/references/privatedns.md)에 있다.
 
 ## 조회와 대상 고르기
@@ -40,11 +40,17 @@ flowchart TD
   G -->|성공| OK[결과 출력, 종료 코드 0]
 ```
 
+- 쓰기는 `--yes` 나 `--dry-run` 중 하나가 있어야 한다. [Load Balancer 쓰기](../loadbalancer/design.md#리스너풀l7-쓰기)와 같은 규칙이다. 레코드 목록과 VPC 목록의 전체 교체는 이름 해석을 바로 바꾼다.
 - `--dry-run` 과 `--yes` 를 함께 주면 `--dry-run` 이 이긴다. `--dry-run` 도 대상 조회와 사전 검사를 똑같이 하고 쓰기만 하지 않는다.
 - `update` 는 현재 값을 읽은 뒤 사용자가 준 옵션만 바꿔 전체 본문을 보낸다.
+  레코드 세트 PUT 본문은 `records`, `type`, `ttl`, `description` 을, zone PUT 본문은 `description`, `networks` 를 늘 담고, 현재 `description` 이 `null` 이면 빈 문자열을 보낸다.
+  레코드 세트 PUT 은 `records` 를 통째로 바꾸고 `type`·`description` 이 필수이며, zone PUT 은 `networks` 를 필수로 받아 통째로 바꾼다. 현재 값을 모르면 TTL 하나를 바꾸다가 나머지 필드를 비우거나 VPC 연결을 끊는다.
 - 레코드 세트의 `--record` 는 목록 전체를 바꾸고, `--type` 은 대상을 고르는 데만 쓴다.
-- zone 의 VPC 는 `--add-network`, `--remove-network` 로 더하고 뺀다. `--network` 는 전체 교체이며 다른 두 옵션과 함께 쓸 수 없다. 이미 연결된 VPC 추가는 무시하고, 연결되지 않은 VPC 제거는 종료 코드 3이다.
-- SOA 와 zone apex NS 레코드 세트의 수정·삭제, 레코드가 남은 zone 의 `--force` 없는 삭제는 거부한다.
+- zone 의 VPC 는 `--add-network`, `--remove-network` 로 더하고 뺀다. `--network` 는 전체 교체이며 다른 두 옵션과 함께 쓸 수 없다. 이미 연결된 VPC 추가는 무시하고, 연결되지 않은 VPC 제거는 종료 코드 3이다. 결과 목록이 비면 요청하지 않는다.
+- SOA 와 zone apex NS 레코드 세트의 수정·삭제와 SOA 생성은 API 호출 전에 종료 코드 3으로 거부한다.
+  zone 을 만들면 서버가 apex 에 SOA 와 NS 를 만들고(2026-10-28 실측, `description` 이 `null`) 이름 해석이 여기에 기대므로 사용자가 고칠 대상이 아니다.
+- zone 에 SOA 와 apex NS 말고 다른 레코드 세트가 있으면 `delete` 는 개수를 알리고 종료 코드 3이다. `--force` 를 함께 주면 지운다.
+  API 가이드는 남은 레코드 세트가 어떻게 되는지 적지 않고, 연결된 VPC 의 이름 해석이 한 번에 사라진다.
 - 조회와 PUT 사이에 다른 사용자가 같은 대상을 바꾸면 그 변경을 덮어쓴다. CLI 는 이를 막지 않는다.
 - zone 생성 응답의 상태는 `BUILD` 이고 CLI 는 `ACTIVE` 를 기다리지 않는다. 레코드를 만들기 전에 `privatedns zone get` 으로 상태를 확인한다.
 - 결과를 모르는 실패 뒤에는 `privatedns record list` 나 `zone list` 로 반영 여부를 확인한 뒤 다시 실행한다.
@@ -53,3 +59,24 @@ flowchart TD
 ## 확인 기준
 
 `privatedns record update <zone> <record> --ttl <n> --yes` 는 레코드 목록과 설명을 보존한 채 TTL 만 바꾼다.
+
+## 응답과 확인 근거
+
+API 근거는 [Private DNS API v2 가이드](https://docs.nhncloud.com/ko/Network/Private%20DNS/ko/public-api/)와 [공공망 API v2 가이드](https://docs.gov-nhncloud.com/ko/Network/Private%20DNS/ko/public-api/)다.
+
+2026-10-28 공공망 `kr1` 읽기 실측에서 문서와 다른 점을 확인했다.
+
+- 단건 zone 응답은 `zones` 배열이 아니라 `zone` 객체이고, 단건 레코드 세트 응답은 `rrset` 객체다. 시각은 `2026-10-07T06:52:06Z` 모양이다.
+- 목록에 `limit` 을 주면 `zones_links`, `rrsets_links` 에 `rel: next` 주소(`marker` 쿼리)가 붙는다.
+- 없는 zone 은 HTTP 404 와 `NeutronError`(`ZoneNotFound`)다. 응답에는 문서에 없는 `tenant_id`, `project_id` 가 있다.
+
+같은 날 공공망 `kr1` 의 임시 zone 으로 쓰기를 확인했다. 생성, TTL 만 바꾼 수정 뒤 레코드·설명 보존, VPC 추가·제거, 중복 생성·SOA 수정·apex NS 삭제·마지막 VPC 제거·레코드가 남은 zone 삭제의 거부, 레코드 세트와 zone 삭제가 모두 의도대로였다. 생성 직후 `BUILD` 였던 zone 은 다음 조회에서 `ACTIVE` 였다.
+일반망 쓰기는 단위 테스트로만 검증한다.
+
+| 고르지 않은 안 | 까닭 |
+|---|---|
+| 사용자가 준 값만 PUT | 필수 필드를 매번 모두 적어야 하고, `--network` 하나만 적으면 다른 VPC 연결이 끊긴다 |
+| 수정에 확인 플래그 없음([보안그룹](../security-group/design.md#쓰기) `update` 방식) | 목록 전체 교체는 이름 해석을 바로 바꾼다 |
+| SOA·NS 보호를 서버에 맡기기 | 서버가 거절하는지 알 수 없고 받아들이면 zone 이 깨진다 |
+| `--yes` 만으로 zone 삭제하고 개수는 경고만 | 자동화에서는 경고를 아무도 읽지 않는다 |
+| FQDN 만 받기 | 같은 zone 의 레코드를 다룰 때마다 zone 이름을 반복해야 한다 |

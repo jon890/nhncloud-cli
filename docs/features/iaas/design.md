@@ -12,7 +12,31 @@
 
 일회성 CI 러너를 만들고 지우는 자동화가 주된 목적이다. OpenStack Nova v2 호환 API 를 쓴다.
 
-- 생성은 비동기가 기본이고, `--wait` 를 주면 ACTIVE 와 주소 확인까지 기다린다([ADR-011](../../adr/011-instance-create-boot-volume.md)).
+- 생성은 비동기가 기본이고, `--wait` 를 주면 ACTIVE 와 주소 확인까지 기다린다.
 - 삭제(`--yes` 로 바로 삭제), 전원 제어, resize 는 대상 확인을 먼저 한다.
 - `flavors` 는 인스턴스 타입을 조회한다. `--detail`, `--min-disk`, `--min-ram` 으로 좁힌다.
 - GPU 인스턴스도 같은 명령으로 만든다. GPU flavor id 를 `--flavor` 에 넘긴다. NHN 문서가 API 호환성을 명시하지는 않지만 같은 Nova v2 카탈로그를 쓴다.
+
+### 생성의 부팅 방식과 응답
+
+- `--boot-volume-size <GB>` 를 주면 `block_device_mapping_v2`(source image 를 destination volume 으로, `boot_index` 0, `delete_on_termination` true)로 만들고, 없으면 `imageRef` 만 넣은 로컬 디스크 부팅이다.
+  GPU(g2) 같은 일부 flavor 는 로컬 디스크 부팅을 지원하지 않아 `imageRef` 만 보내면 `Missing Block Device Mapping attribute` 400 이다.
+  항상 볼륨 부팅으로 하면 로컬 디스크 flavor 의 단순한 경로를 잃는다.
+- `POST /servers` 응답은 `server.id` 만 보장한다. id 를 꺼낸 뒤 `GET /servers/{id}` 로 다시 읽어 출력한다.
+  POST 응답을 list/get 용 타입 가드로 검증하면 항상 실패하고, 그대로 출력하면 이름, 상태, IP 가 빈다.
+
+### user_data
+
+- `--user-data <path>` 의 파일을 base64 로 인코딩해 `server.user_data` 에 넣는다.
+- 인코딩과 한도 검사는 client 가 아니라 command 의 파라미터 검증에서 한 번만 해, 네트워크 호출 전에 실패시킨다.
+- 65535바이트 한도는 base64 인코딩 **뒤** 문자열에 적용하고, 넘으면 종료 코드 3이다. 원본은 약 48KB 까지 들어간다.
+  NHN Instance API 문서가 「base64 인코딩된 문자열 ... 65535 바이트까지 허용」 이라 적는다. 인코딩 전 기준으로 검사하면 API 가 거부할 요청을 통과시킨다.
+
+## 네트워크와 볼륨
+
+서비스마다 경로 규칙이 다르다. 실측으로 확인한 값이다.
+
+- image(Glance v2)와 network(NHN VPC) 경로에는 tenant segment 가 없다(`/v2/images`, `/v2.0/vpcs`, `/v2.0/vpcsubnets`). NHN VPC 는 Neutron 의 `/v2.0/networks` 가 아니라 NHN 고유 경로다.
+- blockstorage(Cinder volumev2) 경로는 compute 처럼 tenant segment 를 담는다(`/v2/{tenantId}/volumes`).
+- `instance create --network <uuid>` 의 uuid 는 subnet id 가 아니라 **VPC id** 다. 인스턴스 `addresses` 의 키가 VPC 이름과 1:1 로 맞는다.
+- 인스턴스의 볼륨 연결과 해제는 compute endpoint 의 Nova 표준 `os-volume_attachments` 를 쓴다. 응답 필드는 camelCase(`device`, `id`, `serverId`, `volumeId`)다.
