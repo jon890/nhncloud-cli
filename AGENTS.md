@@ -23,6 +23,7 @@ NHN Cloud 서비스를 AWS CLI 방식으로 호출하는 TypeScript 와 Commande
 - 새 엔드포인트와 요청·응답 구조는 NHN Cloud 공식 문서(<https://docs.nhncloud.com>)로 먼저 확인한다.
 - 타입 가드와 요청 본문은 공식 예제 JSON과 일치시킨다.
 - 공식 문서로 필드 타입이나 실제 동작을 확정할 수 없으면 실제 호출로 검증하고, 검증 전에는 추측해 구현하지 않는다.
+- API 문서와 실제 응답이 다르면 타입을 추측해 넓히지 않고 실측 근거를 남긴다.
 - 새 HTTP 요청은 ADR-002와 ADR-006을, 엔드포인트·OpenStack 인증 변경은 ADR-005·ADR-010·ADR-013을 먼저 확인한다.
 - 서비스 고유 인증·응답·안전 규칙은 `docs/adr/INDEX.md`에서 해당 서비스 ADR을 찾아 확인한다.
 
