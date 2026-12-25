@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 릴리스 전에 공개 정보, 타입, 테스트, 빌드, 패키지 산출물을 차례로 검사한다.
 //
-// 근거: docs/adr/041-release-publish-local-ci-verify.md
+// 근거: docs/adr/056-release-publish-trusted-publishing.md
 // 사용법: node .agents/skills/release/scripts/preflight.mjs
 // 종료 코드: 0 전부 통과, 1 하나 이상 실패, 2 저장소 루트나 package.json,
 // scripts/check-pii.mjs 가 없음

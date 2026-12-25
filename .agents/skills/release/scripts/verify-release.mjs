@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 게시한 릴리스가 태그, GitHub Release, npm 에 모두 반영됐는지 확인한다. 읽기 전용이다.
 //
-// 근거: docs/adr/041-release-publish-local-ci-verify.md
+// 근거: docs/adr/056-release-publish-trusted-publishing.md
 // 사용법: node .agents/skills/release/scripts/verify-release.mjs <버전> [--no-wait]
 //   버전은 `0.19.0` 이나 `v0.19.0`.
 // 종료 코드: 0 전부 통과, 1 하나 이상 실패, 2 인자 없음이나 저장소 루트 없음
