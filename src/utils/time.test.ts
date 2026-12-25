@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EXIT_PARAM_ERROR } from "./exit-codes.js";
-import { MIN_SPLIT_WINDOW_MS, resolveTime, splitTimeRange } from "./time.js";
+import { MIN_SPLIT_WINDOW_MS, resolveTime, splitTimeRange, utcToKst } from "./time.js";
 
 describe("splitTimeRange", () => {
   it("인접 창이 같은 경계를 공유하고 마지막 창은 원래 끝에서 끝난다", () => {
@@ -81,5 +81,22 @@ describe("resolveTime", () => {
   it("초와 시간대를 갖춘 ISO8601 만 그대로 통과시킨다", () => {
     expect(resolveTime("2026-08-03T00:00:00+09:00")).toBe("2026-08-03T00:00:00+09:00");
     expect(resolveTime("2026-08-03T00:00:00Z")).toBe("2026-08-03T00:00:00Z");
+  });
+});
+
+describe("utcToKst", () => {
+  it.each([
+    ["2026-12-20T13:11:17.000000", "2026-12-20 22:11:17"],
+    ["2026-12-20T14:59:59.999999", "2026-12-20 23:59:59"],
+    ["2026-12-20T15:00:00.000000", "2026-12-21 00:00:00"],
+    ["2026-12-31T15:00:00", "2027-01-01 00:00:00"],
+    ["2026-12-20T13:11:17Z", "2026-12-20 22:11:17"],
+    ["2026-12-20T22:11:17+09:00", "2026-12-20 22:11:17"],
+  ])("%s → %s", (input, expected) => {
+    expect(utcToKst(input)).toBe(expected);
+  });
+
+  it.each(["", "2026-12-20", "not-a-time", "2026-13-01T00:00:00"])("읽을 수 없는 %j 는 빈 문자열이다", (input) => {
+    expect(utcToKst(input)).toBe("");
   });
 });

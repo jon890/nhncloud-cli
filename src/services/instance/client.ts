@@ -1,5 +1,5 @@
-import ky from "ky";
-import { toNhnCloudCliError } from "../../api/httpError.js";
+import ky, { HTTPError } from "ky";
+import { readHttpErrorBody, toNhnCloudCliError } from "../../api/httpError.js";
 import { DEFAULT_TIMEOUT_MS } from "../../api/timeout.js";
 import { NhnCloudCliError } from "../../utils/errors.js";
 import { EXIT_API_ERROR } from "../../utils/exit-codes.js";
@@ -18,6 +18,7 @@ import type {
   CreateKeypairResult,
   AvailabilityZone,
   ServerVolumeAttachment,
+  InstanceAction,
 } from "./types.js";
 
 const DEFAULT_POLL_INTERVAL_MS = 5_000;
@@ -217,6 +218,37 @@ function isVolumeAttachmentResponse(
   return isServerVolumeAttachment((val as Record<string, unknown>)["volumeAttachment"]);
 }
 
+// ── os-instance-actions 타입 가드 (실측 2026-12-25) ───────────────────────────
+
+function isStringOrNull(val: unknown): val is string | null {
+  return typeof val === "string" || val === null;
+}
+
+function isInstanceAction(val: unknown): val is InstanceAction {
+  if (typeof val !== "object" || val === null) return false;
+  const o = val as Record<string, unknown>;
+  return (
+    typeof o["instance_uuid"] === "string" &&
+    typeof o["request_id"] === "string" &&
+    typeof o["action"] === "string" &&
+    typeof o["start_time"] === "string" &&
+    isStringOrNull(o["user_id"]) &&
+    isStringOrNull(o["project_id"]) &&
+    isStringOrNull(o["message"])
+  );
+}
+
+function isInstanceActionsResponse(val: unknown): val is { instanceActions: InstanceAction[] } {
+  if (typeof val !== "object" || val === null) return false;
+  const arr = (val as Record<string, unknown>)["instanceActions"];
+  return Array.isArray(arr) && arr.every(isInstanceAction);
+}
+
+/** Nova 의 404 본문 `{ itemNotFound: {...} }`. API 경로 자체가 없는 404 와 구분한다. */
+function isItemNotFoundBody(val: unknown): boolean {
+  return typeof val === "object" && val !== null && "itemNotFound" in val;
+}
+
 // ── IP 주소 추출 helper ───────────────────────────────────────────────────────
 
 function hasIpAddress(server: Server): boolean {
@@ -288,6 +320,35 @@ export class InstanceClient {
       }
       return raw.server;
     } catch (err) {
+      throw toNhnCloudCliError(err);
+    }
+  }
+
+  /**
+   * 인스턴스 작업 이력을 조회한다 (GET /servers/{id}/os-instance-actions).
+   * 응답 배열을 순서와 필드 그대로 반환한다. 110건도 한 번에 왔고 다음 페이지 링크는 없었다.
+   */
+  async listActions(serverId: string): Promise<InstanceAction[]> {
+    const url = `${this.computeEndpoint}/servers/${encodeURIComponent(serverId)}/os-instance-actions`;
+    try {
+      const raw = await ky
+        .get(url, { headers: this.authHeaders(), retry: 0, timeout: DEFAULT_TIMEOUT_MS })
+        .json();
+      if (!isInstanceActionsResponse(raw)) {
+        throw new NhnCloudCliError(
+          "instance actions 응답 형식이 올바르지 않습니다 — instanceActions 배열의 필드가 다릅니다.",
+          EXIT_API_ERROR,
+        );
+      }
+      return raw.instanceActions;
+    } catch (err) {
+      if (
+        err instanceof HTTPError &&
+        err.response.status === 404 &&
+        isItemNotFoundBody(await readHttpErrorBody(err))
+      ) {
+        throw new NhnCloudCliError(`인스턴스를 찾지 못했습니다: ${serverId}`, EXIT_API_ERROR);
+      }
       throw toNhnCloudCliError(err);
     }
   }
