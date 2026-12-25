@@ -196,7 +196,7 @@ export class SkmClient {
   }
 
   /**
-   * body 가 null 이거나 없는 응답(키 저장소 수정·삭제)은 검사할 필드가 없어 헤더만 본다 (ADR-040).
+   * body 가 null 이거나 없는 응답(키 저장소 수정·삭제)은 검사할 필드가 없어 헤더만 본다.
    * isSuccessful 이 false 면 unwrapHeader 가 NhnEnvelopeError 를 던진다.
    */
   private async requestHeaderOnly(method: "put" | "delete", path: string, options: RequestOptions = {}): Promise<void> {
@@ -364,14 +364,14 @@ export class SkmClient {
     });
   }
 
-  /** 자동 회전 주기의 단위가 문서에 없어 항상 0(자동 회전 안 함)을 보낸다 (ADR-040). */
+  /** 자동 회전 주기의 단위가 문서에 없어 항상 0(자동 회전 안 함)을 보낸다. */
   createSymmetricKey(keyStoreName: string, name: string, description: string | undefined): Promise<SkmCreatedKey> {
     return this.request("post", "/keys/symmetric-keys/create", null, isSkmCreatedKey, {
       json: withDescription({ keyStoreName, name, autoRotationPeriod: 0 }, description),
     });
   }
 
-  /** 자동 회전 주기의 단위가 문서에 없어 항상 0(자동 회전 안 함)을 보낸다 (ADR-040). */
+  /** 자동 회전 주기의 단위가 문서에 없어 항상 0(자동 회전 안 함)을 보낸다. */
   createAsymmetricKey(keyStoreName: string, name: string, description: string | undefined): Promise<SkmCreatedKey> {
     return this.request("post", "/keys/asymmetric-keys/create", null, isSkmCreatedKey, {
       json: withDescription({ keyStoreName, name, autoRotationPeriod: 0 }, description),
@@ -398,7 +398,7 @@ export class SkmClient {
     return this.request("post", "/keystores", null, isSkmCreatedKeyStore, { json: keyStoreBody(input) });
   }
 
-  /** 전체 교체 API 라 주지 않은 값은 호출부가 현재 값으로 채워 넘긴다 (ADR-040). */
+  /** 전체 교체 API 라 주지 않은 값은 호출부가 현재 값으로 채워 넘긴다. */
   updateKeyStore(keyStoreId: number, input: SkmKeyStoreInput): Promise<void> {
     return this.requestHeaderOnly("put", `/keystores/${keyStoreId}`, { json: keyStoreBody(input) });
   }

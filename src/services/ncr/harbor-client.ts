@@ -36,7 +36,7 @@ export class HarborClient {
   }
 
   /**
-   * Harbor REST 페이지네이션 전수 수집 (ADR-017 — silent truncation 방지).
+   * Harbor REST 페이지네이션 전수 수집 (docs/features/ncr/design.md).
    *
    * Harbor 응답 Link: <...?page=N+1...>; rel="next" 헤더가 없으면 종료.
    * ky.get() 이 Response 를 반환하므로 .json() 과 .headers.get("link") 를 함께 사용한다

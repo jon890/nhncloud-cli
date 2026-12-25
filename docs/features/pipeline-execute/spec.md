@@ -62,7 +62,7 @@
 
 ### 안전 확인 (R2)
 
-- 실행은 실제 배포를 일으키므로 [ADR-048](../../adr/048-loadbalancer-listener-write-and-certificate.md)·[ADR-049](../../adr/049-dnsplus-appkey-path-and-write-safety.md) 의 `--yes`/`--dry-run` 규칙을 따른다. 검증 순서는 인수 파싱 → region·`--yes` 검증 → appkey 확인 → 토큰 발급 → 호출이다.
+- 실행은 실제 배포를 일으키므로 [Load Balancer 쓰기](../loadbalancer/design.md#리스너풀l7-쓰기)·[DNS Plus 쓰기](../dnsplus/design.md#쓰기) 와 같은 `--yes`/`--dry-run` 규칙을 따른다. 검증 순서는 인수 파싱 → region·`--yes` 검증 → appkey 확인 → 토큰 발급 → 호출이다.
 - 기존 `dnsplus` helper 의 문구·종료 코드와 같게 만든다. 공통 helper 로 옮길지는 구현자가 정하되 기존 동작을 바꾸지 않는다.
 
 ### 코드 배치
@@ -90,7 +90,7 @@
 | ID | 결정 | 답 | 누가 | 근거 |
 | --- | --- | --- | --- | --- |
 | DECISION1 | 범위 | `execute` 하나. 상태 조회·`--wait` 는 제외 | 사용자 2026-11-03 | 공개 API 가 수동 실행 하나뿐이다 |
-| DECISION2 | 실행 안전 확인 | `--yes` 또는 `--dry-run` 필수 | 사용자 2026-11-03 | 실행이 실제 배포를 일으킨다. ADR-048·049 와 같은 규칙 |
+| DECISION2 | 실행 안전 확인 | `--yes` 또는 `--dry-run` 필수 | 사용자 2026-11-03 | 실행이 실제 배포를 일으킨다. Load Balancer, DNS Plus 쓰기와 같은 규칙 |
 | DECISION3 | 실호출 검증 범위 | kr1 만 실호출. kr3 `X-NHN-REGION: KR3` 은 v1.0 표 근거로 두고 미검증 | 사용자 2026-11-03 | 사용자가 kr1 appkey 와 테스트 파이프라인만 갖고 있다 |
 | DECISION4 | `--quiet` 의 한 줄 값 | `lastExecutionId` | 작성자 | 후속 자동화가 쓰는 유일한 식별자다 |
 | DECISION5 | configure 대화형 마법사 | 넣지 않고 `--pipeline-appkey` 비대화형 flag 만 | 작성자 | 최근 서비스(`apigateway`·`skm`·`rds-mysql`·`dnsplus`)와 같은 관례 |

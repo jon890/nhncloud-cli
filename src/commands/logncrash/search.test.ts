@@ -208,7 +208,7 @@ describe("logncrash search v3 cursor", () => {
     await expect(programWithSearch().parseAsync(baseArgs())).rejects.toBe(error);
   });
 
-  // ADR-032: 실제 검색 rate limit에는 500 안내 대신 잔량 재확인 방법을 붙인다.
+  // 실제 검색 rate limit에는 500 안내 대신 잔량 재확인 방법을 붙인다.
   it("실제 검색 rate limit에는 available-token 재확인을 안내한다", async () => {
     cursorSearch.mockRejectedValue(
       new NhnEnvelopeError(429, "Rate limit exceeded. Please try again later."),

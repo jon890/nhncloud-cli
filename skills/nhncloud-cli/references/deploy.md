@@ -39,7 +39,7 @@ nhncloud deploy run --artifact-id <id> --server-group-id <id> --scenario-ids <id
 동기 모드는 서버가 배포 완료까지 응답을 보류한다.
 표 출력은 서버마다 `deployKey`, `deployStatus`, `hostname`, `status` 한 행을 보이고, 그 뒤에 서버별 Task 결과(`taskResult`)를 적는다.
 `--json`은 응답 원본, `--quiet`은 `deployKey`만 출력한다.
-`deployStatus`가 `fail`이면 결과를 모두 출력한 뒤 종료 코드 1로 끝난다(ADR-050).
+`deployStatus`가 `fail`이면 결과를 모두 출력한 뒤 종료 코드 1로 끝난다.
 
 비동기 모드는 `deploying` 상태를 즉시 반환하고 종료 코드 0이다.
 완료 여부는 `deploy histories --deploy-key <key>`로 확인한다.

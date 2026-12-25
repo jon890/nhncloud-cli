@@ -20,7 +20,7 @@ import {
   type PrivateDnsWriteOpts,
 } from "./helpers.js";
 
-// Private DNS zone 명령 (ADR-055).
+// Private DNS zone 명령 (docs/features/privatedns/design.md).
 
 interface ZoneListOpts extends PrivateDnsGlobalOpts {
   name?: string;

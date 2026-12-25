@@ -107,7 +107,7 @@ export interface SkmAsymmetricKeyMaterial {
 
 export type SkmAuthMode = "AND" | "OR";
 
-/** 키 저장소 생성·수정 요청 본문이다. 수정 API 는 전체 교체라 모든 값을 보낸다 (ADR-040). */
+/** 키 저장소 생성·수정 요청 본문이다. 수정 API 는 전체 교체라 모든 값을 보낸다. */
 export interface SkmKeyStoreInput {
   name: string;
   description?: string;
@@ -132,7 +132,7 @@ export interface SkmCreatedKeyStore {
   authMode?: string | null;
 }
 
-/** 기밀 데이터 수정 응답이다. secretValue 를 출력에서 빼는 일은 명령이 맡는다 (ADR-040). */
+/** 기밀 데이터 수정 응답이다. secretValue 를 출력에서 빼는 일은 명령이 맡는다. */
 export interface SkmUpdatedSecret {
   keyId: string;
   name: string;

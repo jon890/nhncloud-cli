@@ -46,7 +46,7 @@ const CONTAINER_MAX_PAGES = 1000;
 
 /**
  * key-manager 요청 실패. `outcomeKnown` 이 false 면 서버가 요청을 처리했는지 모른다
- * (시간 초과, 연결 오류, 응답 해석 실패). 쓰기 되돌리기가 이 값을 본다 (ADR-048).
+ * (시간 초과, 연결 오류, 응답 해석 실패). 쓰기 되돌리기가 이 값을 본다 (docs/features/loadbalancer/design.md).
  */
 export class KeyManagerError extends NhnCloudCliError {
   constructor(
@@ -102,7 +102,7 @@ function requireRef(raw: unknown, key: "secret_ref" | "container_ref", command: 
   return raw[key];
 }
 
-/** key-manager 403 은 IAM 계정의 key-manager 권한 부족이다 (ADR-048 실측). */
+/** key-manager 403 은 IAM 계정의 key-manager 권한 부족이다 (docs/features/loadbalancer/design.md). */
 function toCertificateError(error: unknown): KeyManagerError {
   if (error instanceof KeyManagerError) return error;
   const converted = toNhnCloudCliError(error);

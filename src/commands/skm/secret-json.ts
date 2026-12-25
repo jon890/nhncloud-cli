@@ -4,7 +4,7 @@ import { NhnCloudCliError } from "../../utils/errors.js";
 import { EXIT_PARAM_ERROR } from "../../utils/exit-codes.js";
 
 // SKM 기밀 데이터를 JSON 객체로 해석하고 다시 쓰는 규칙: 객체 판정, 정밀도를 잃는 숫자 거절, 들여쓰기 유지, 해시 대조.
-// `secret get --field` 와 `secret patch` 가 함께 쓴다(ADR-045).
+// `secret get --field` 와 `secret patch` 가 함께 쓴다(docs/features/skm/design.md).
 
 export type SecretObject = Record<string, unknown>;
 

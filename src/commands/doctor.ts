@@ -32,7 +32,7 @@ import {
 } from "./configure-verify.js";
 import { skillRecoveryCommand } from "./skills-output.js";
 
-// doctor 는 진단 보고서 하나를 만들어 텍스트, --json, --quiet 로 낸다(ADR-042).
+// doctor 는 진단 보고서 하나를 만들어 텍스트, --json, --quiet 로 낸다(docs/features/setup-diagnosis/design.md).
 // 파일 진단은 config 의 inspectCredentialsFile·inspectConfigFile 이 갖고, 이 둘은 상태를 예외 대신 값으로 돌려주며 비밀값을 담지 않는다.
 // 스킬 판정은 skill/manager 를 부르고, 연결 확인은 configure-verify 의 검증 함수를 그대로 쓴다. doctor 전용 HTTP 요청은 만들지 않는다.
 
@@ -214,7 +214,7 @@ async function readAppkey(
 /**
  * 대상 profile 의 연결을 순차로 확인한다.
  * 공공망 자격증명은 일반망 주소로 보내지 않는다(ADR-037).
- * 진단 결과가 실패여도 예외를 던지지 않는다(ADR-042).
+ * 진단 결과가 실패여도 예외를 던지지 않는다.
  */
 async function checkConnection(
   profileName: string | null,

@@ -239,7 +239,7 @@ program.hook("preAction", async () => {
       opts.requestTimeout !== undefined ? "--request-timeout" : "NHNCLOUD_REQUEST_TIMEOUT",
       { min: 1, max: 3600 },
     );
-  // 잘못된 프록시 값은 HTTP 요청이 없는 명령에서도 여기서 종료 코드 3으로 끝난다(ADR-044).
+  // 잘못된 프록시 값은 HTTP 요청이 없는 명령에서도 여기서 종료 코드 3으로 끝난다(docs/features/http-proxy/design.md).
   const proxySettings = resolveProxySettings(opts.proxy, process.env);
 
   if (!opts.color || process.env["NO_COLOR"]) {

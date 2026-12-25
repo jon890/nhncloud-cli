@@ -22,7 +22,7 @@ import {
   type PrivateDnsWriteOpts,
 } from "./helpers.js";
 
-// Private DNS 레코드 세트 명령 (ADR-055).
+// Private DNS 레코드 세트 명령 (docs/features/privatedns/design.md).
 
 interface RecordListOpts extends PrivateDnsGlobalOpts {
   name?: string;

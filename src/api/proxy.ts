@@ -33,7 +33,7 @@ function readEnvPair(env: NodeJS.ProcessEnv, lower: string, upper: string): Sour
 
 /**
  * 프록시 URL 형식을 검사한다.
- * 오류 문구에는 값을 싣지 않는다. URL 의 사용자 정보에 비밀번호가 들어 있을 수 있다(ADR-044).
+ * 오류 문구에는 값을 싣지 않는다. URL 의 사용자 정보에 비밀번호가 들어 있을 수 있다(docs/features/http-proxy/design.md).
  */
 function validateProxyUrl({ source, value }: SourcedValue): string {
   let protocol: string | undefined;

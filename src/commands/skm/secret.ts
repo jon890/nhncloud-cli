@@ -93,7 +93,7 @@ const updateCommand = withSkmOptions(
     client.updateSecret(parsedKeyId, secretValue),
   );
 
-  // 응답에 담겨 오는 새 값은 어떤 출력 형식에도 내지 않는다 (ADR-040).
+  // 응답에 담겨 오는 새 값은 어떤 출력 형식에도 내지 않는다.
   const { secretValue: _omitted, ...result } = updated;
   outputSkmWriteResult(opts, result, [formatCell(updated.keyId)]);
 });
@@ -141,7 +141,7 @@ const patchCommand = withSkmOptions(
   assertNoLossyNumber(current, "secret patch");
   const { action, after } = planSecretPatch(before, parsedField, change);
 
-  // 값과 해시는 어떤 출력에도 내지 않는다 (ADR-045).
+  // 값과 해시는 어떤 출력에도 내지 않는다.
   const report = (applied: boolean, verified: { fieldVerified: boolean; othersVerified: boolean } | null): void => {
     const result: Record<string, unknown> = {
       keyId: parsedKeyId,
@@ -162,7 +162,7 @@ const patchCommand = withSkmOptions(
     return;
   }
 
-  // PUT 응답에 실린 전체 값은 쓰지 않는다 (ADR-040).
+  // PUT 응답에 실린 전체 값은 쓰지 않는다.
   try {
     await withSkmSpinner(`SKM 기밀 데이터 ${id} 수정 중...`, () =>
       client.updateSecret(parsedKeyId, serializeSecretObject(after, current)),

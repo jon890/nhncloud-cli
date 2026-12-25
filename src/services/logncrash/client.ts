@@ -19,7 +19,7 @@ import { toLogncrashError } from "./errors.js";
 
 export class LogncrashClient {
   private readonly appkey: string;
-  /** Search v3 읽기 요청에만 필요하다. collector send 는 인증 헤더를 쓰지 않는다(ADR-014). */
+  /** Search v3 읽기 요청에만 필요하다. collector send 는 인증 헤더를 쓰지 않는다. */
   private readonly accessToken: string | undefined;
   private readonly environment: CloudEnvironment;
 
@@ -145,7 +145,7 @@ export class LogncrashClient {
   }
 
   /**
-   * 로그 한 건을 Log & Crash collector 로 전송한다 (ADR-014).
+   * 로그 한 건을 Log & Crash collector 로 전송한다 (docs/features/logncrash/design.md).
    * - host: api-logncrash (검색의 api-lncs-search 와 별도)
    * - 인증: 헤더 없음 — body 의 projectName=appkey 로 식별 (secret 불요)
    * - logVersion 은 "v2" 고정. logSource/logType 미지정 시 collector 기본값("http"/"log") 적용.

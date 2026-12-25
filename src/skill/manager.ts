@@ -24,7 +24,7 @@ import {
   readSkillManifest,
 } from "./manifest.js";
 
-// 공개 스킬의 관리 저장소와 활성 링크 전환(ADR-025, ADR-043).
+// 공개 스킬의 관리 저장소와 활성 링크 전환(ADR-025, docs/features/managed-skill/design.md).
 //
 // - 관리 저장소: <dataRoot>/skills/<패키지 버전>-<콘텐츠 SHA-256 hex>/. 같은 저장소가 있으면 매니페스트와 콘텐츠를 검증한 뒤 재사용한다.
 // - 활성 링크: ~/.claude/skills/nhncloud-cli(Claude Code)와 ~/.agents/skills/nhncloud-cli(Codex)가 같은 관리 저장소를 가리킨다.
@@ -1045,7 +1045,7 @@ async function removeUninstallCandidates(
 
 /**
  * Claude Code 와 Codex 경로의 활성 링크를 한 단위로 제거한다.
- * 한 경로라도 관리하지 않는 항목이면 어느 경로도 지우지 않고(ADR-043),
+ * 한 경로라도 관리하지 않는 항목이면 어느 경로도 지우지 않고,
  * 중간에 실패하면 이미 처리한 경로를 이전 상태로 되돌린다.
  */
 export async function uninstallSkill(

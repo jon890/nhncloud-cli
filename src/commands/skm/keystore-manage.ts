@@ -103,7 +103,7 @@ export const updateCommand = withSkmOptions(
   const macAddress = parseMacAddressOption(opts.macAddress);
   const { client } = await resolveSkmClient({ profile: opts.profile, macAddress });
 
-  // 수정 API 는 전체 교체라 현재 값을 읽어 주지 않은 항목을 채운다. 읽은 뒤의 다른 변경은 덮인다 (ADR-040).
+  // 수정 API 는 전체 교체라 현재 값을 읽어 주지 않은 항목을 채운다. 읽은 뒤의 다른 변경은 덮인다.
   const current = await withSkmSpinner(`SKM 키 저장소 ${parsedId} 조회 중...`, () => client.getKeyStore(parsedId));
   const currentDescription = typeof current.description === "string" ? current.description : undefined;
   const yesNo = (value: string): "Y" | "N" => (value === "Y" ? "Y" : "N");

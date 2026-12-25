@@ -38,7 +38,7 @@ const listCommand = withDnsplusOptions(
   });
 });
 
-// 공식 API 에 존 단건 조회가 없어 목록에서 ID 로 걸러 낸다 (ADR-049).
+// 공식 API 에 존 단건 조회가 없어 목록에서 ID 로 걸러 낸다 (docs/features/dnsplus/design.md).
 const getCommand = withDnsplusOptions(
   new Command("get").description("DNS Zone 하나를 조회한다").argument("<zone>", "존 ID(UUID) 또는 존 이름"),
 ).action(async (zoneInput: string, _opts: unknown, command: Command) => {

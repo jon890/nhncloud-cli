@@ -4,7 +4,7 @@ import type { RdsMysqlList } from "../../services/rds-mysql/types.js";
 import { parseIntegerOption } from "../parse-options.js";
 import { parseUuidArgument } from "./helpers.js";
 
-/** 보안 그룹, 사용자 그룹, 알림 그룹, 모니터링, 이벤트 명령이 함께 쓰는 입력 해석이다 (ADR-054). */
+/** 보안 그룹, 사용자 그룹, 알림 그룹, 모니터링, 이벤트 명령이 함께 쓰는 입력 해석이다 (docs/features/rds-mysql/design.md). */
 
 export function fail(message: string): never {
   throw new NhnCloudCliError(message, EXIT_PARAM_ERROR);

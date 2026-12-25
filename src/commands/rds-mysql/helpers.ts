@@ -18,7 +18,7 @@ import { decodeUtf8Input, readInputSource, type StdinSource } from "../input-sou
 import { parseIntegerOption } from "../parse-options.js";
 import { resolveServiceAppKey } from "../service-appkey.js";
 
-// RDS for MySQL 명령이 함께 쓰는 client 해석, 쓰기 미리보기, 사전 검사, 작업 대기와 실패 안내(ADR-047).
+// RDS for MySQL 명령이 함께 쓰는 client 해석, 쓰기 미리보기, 사전 검사, 작업 대기와 실패 안내(docs/features/rds-mysql/design.md).
 
 export interface RdsMysqlCommandOptions extends OutputOptions {
   profile?: string;
@@ -101,7 +101,7 @@ export interface RdsMysqlWriteOptions extends RdsMysqlCommandOptions {
   timeout?: string;
 }
 
-/** 쓰기 명령에 --region, --profile 과 --yes, --wait, --timeout 을 붙인다 (ADR-047). */
+/** 쓰기 명령에 --region, --profile 과 --yes, --wait, --timeout 을 붙인다. */
 export function withRdsMysqlWriteOptions(command: Command): Command {
   return withRdsMysqlOptions(command)
     .option("--yes", "요청을 보낸다. 없으면 미리보기만 한다")
@@ -140,7 +140,7 @@ export interface RdsMysqlWriteResultBase {
   jobStatus: string | null;
 }
 
-/** 쓰기 명령의 출력 객체다. 비밀번호 필드는 두지 않는다 (ADR-047). */
+/** 쓰기 명령의 출력 객체다. 비밀번호 필드는 두지 않는다. */
 export interface RdsMysqlWriteResult {
   operation: "schema-create" | "user-create" | "user-update" | "user-delete";
   dbInstanceId: string;
@@ -253,7 +253,7 @@ export function outputRdsMysqlWriteResult(opts: OutputOptions, result: RdsMysqlW
 }
 
 /**
- * 쓰기 전에 DB 인스턴스를 조회한다. 미리보기와 반영에서 똑같이 돈다 (ADR-047).
+ * 쓰기 전에 DB 인스턴스를 조회한다. 미리보기와 반영에서 똑같이 돈다.
  * 인증 플러그인이나 TLS 를 지정했는데 인스턴스가 지원하지 않으면 요청 전에 막는다.
  */
 export async function checkInstanceForWrite(
@@ -294,7 +294,7 @@ async function verifyAfterError(verify: () => Promise<boolean>): Promise<boolean
 }
 
 /**
- * 미리보기, 요청, 작업 대기를 한 흐름으로 처리한다 (ADR-047).
+ * 미리보기, 요청, 작업 대기를 한 흐름으로 처리한다.
  * 서버가 봉투로 알린 실패(RdsMysqlApiError)와 결과를 모르는 실패를 다른 문구로 안내한다.
  * HTTP 5xx 는 본문이 봉투여도 게이트웨이나 서버 내부 오류일 수 있어 결과를 모르는 실패로 본다.
  * wait 는 명령이 파싱 단계에서 parseWaitOptions 로 얻은 값이다.
@@ -411,7 +411,7 @@ const AUTHORITY_TYPES: Readonly<Record<string, RdsMysqlAuthorityType>> = {
   all: "ALL",
 };
 
-/** 권한은 read, crud, ddl, all 만 받는다. CUSTOM 은 받지 않는다 (ADR-047). */
+/** 권한은 read, crud, ddl, all 만 받는다. CUSTOM 은 받지 않는다. */
 export function parseAuthorityOption(value: string): RdsMysqlAuthorityType {
   const key = value.toLowerCase();
   const authority = Object.hasOwn(AUTHORITY_TYPES, key) ? AUTHORITY_TYPES[key] : undefined;
@@ -500,7 +500,7 @@ export function parseDbUserHost(value: string): string {
 const PASSWORD_LABEL = "DB 사용자 비밀번호";
 
 /**
- * 비밀번호는 --password-file 이나 표준 입력으로만 받는다 (ADR-047).
+ * 비밀번호는 --password-file 이나 표준 입력으로만 받는다.
  * 끝 줄바꿈 하나만 지우고, 오류 문구에 값을 넣지 않는다.
  * 앞쪽 BOM 은 편집기가 붙인 것일 가능성이 커서, 비밀번호에 섞어 보내지 않고 거부한다.
  */

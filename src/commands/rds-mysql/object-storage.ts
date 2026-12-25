@@ -5,7 +5,7 @@ import { decodeUtf8Input, readInputSource, type StdinSource } from "../input-sou
 
 /**
  * 오브젝트 스토리지로 내보내거나 오브젝트 스토리지에서 복원하는 명령이 같이 쓰는 접속 정보다.
- * API 비밀번호는 --password-file 이나 표준 입력으로만 받고 어떤 출력에도 싣지 않는다 (ADR-053).
+ * API 비밀번호는 --password-file 이나 표준 입력으로만 받고 어떤 출력에도 싣지 않는다.
  */
 
 export interface ObjectStorageOptions {

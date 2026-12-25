@@ -687,7 +687,7 @@ export class InstanceClient {
         retry: 0,
         timeout: DEFAULT_TIMEOUT_MS,
       });
-      // 202 + 빈 본문으로 응답할 수 있어(ADR-011 선례) .json() 을 강제하지 않는다 — 빈 본문이면 입력으로 합성.
+      // 202 + 빈 본문으로 응답할 수 있어(instance create 선례) .json() 을 강제하지 않는다 — 빈 본문이면 입력으로 합성.
       if (res.status === 202 || res.headers.get("content-length") === "0") {
         return { id: volumeId, volumeId, serverId, device: "" };
       }

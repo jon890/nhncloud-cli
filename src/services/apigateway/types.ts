@@ -1,4 +1,4 @@
-/** API Gateway service 목록·단건 응답 항목 (ADR-027 실측 계약). */
+/** API Gateway service 목록·단건 응답 항목 (실측 계약, docs/features/apigateway/design.md). */
 export interface ApiGatewayService {
   apigwServiceId: string;
   apigwServiceAlias: string;
@@ -100,7 +100,7 @@ export const METHOD_PLUGIN_TYPES = [
   "ADD_REQUEST_QUERY_PARAMETER",
 ] as const;
 
-/** API Gateway resource 목록 응답 항목 (ADR-027 실측 계약). */
+/** API Gateway resource 목록 응답 항목 (실측 계약, docs/features/apigateway/design.md). */
 export interface Resource {
   resourceId: string;
   apigwServiceId: string;
@@ -115,7 +115,7 @@ export interface Resource {
   [key: string]: unknown;
 }
 
-/** resource-paths·resource-methods 수정 응답 항목 (ADR-028). */
+/** resource-paths·resource-methods 수정 응답 항목 (docs/features/apigateway/design.md). */
 export interface UpdatedResource {
   resourceId: string;
   path: string;
@@ -218,7 +218,7 @@ export interface StageAliasDomain {
   createdAt: string;
 }
 
-/** API Gateway stage 목록 응답 항목 (ADR-027 실측 계약). */
+/** API Gateway stage 목록 응답 항목 (실측 계약, docs/features/apigateway/design.md). */
 export interface Stage {
   stageId: string;
   apigwServiceId: string;

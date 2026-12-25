@@ -14,7 +14,7 @@ import { EXIT_API_ERROR, EXIT_PARAM_ERROR } from "../utils/exit-codes.js";
  * resolveProxySettings 는 src/index.ts 의 preAction 훅에서 모든 명령 앞에 불린다.
  * 그래서 잘못된 프록시 값은 HTTP 요청이 없는 명령(skills, commands, configure, doctor)도
  * 종료 코드 3으로 끝낸다. 숨은 프록시 설정이 조용히 무시되는 것보다 바로 알리는 편이 낫고,
- * 오류 문구가 옵션이나 환경변수 이름을 알려 주므로 사용자가 고칠 수 있다(ADR-044).
+ * 오류 문구가 옵션이나 환경변수 이름을 알려 주므로 사용자가 고칠 수 있다(docs/features/http-proxy/design.md).
  */
 describe("resolveProxySettings", () => {
   const proxyA = "http://proxy-a.example:3128";

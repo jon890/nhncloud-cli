@@ -3,14 +3,14 @@ import { EXIT_API_ERROR, EXIT_AUTH_ERROR } from "../../utils/exit-codes.js";
 import { sanitizeForTerminal } from "../../utils/terminal.js";
 
 /**
- * 인증 실패와 권한 없음 결과 코드다 (ADR-046).
+ * 인증 실패와 권한 없음 결과 코드다 (docs/features/rds-mysql/design.md).
  * 문서는 80401·80403 을 싣지만, 실호출에서 잘못된 UAK 는 HTTP 200 과 resultCode 401 로 왔다.
  * HTTP 5xx 본문의 봉투는 접수 여부를 모르는 실패라 결과 코드로 인증 오류를 가르지 않는다.
  */
 const AUTH_RESULT_CODES: ReadonlySet<number> = new Set([80401, 80403, 401, 403]);
 
 /**
- * 앱키가 없거나 RDS for MySQL 이 인식하지 못하는 값이면 HTTP 200 봉투에 resultCode 500 이 온다 (ADR-046).
+ * 앱키가 없거나 RDS for MySQL 이 인식하지 못하는 값이면 HTTP 200 봉투에 resultCode 500 이 온다.
  * 서버 오류와 구분되지 않아 원인을 단정하지 않고 확인할 곳만 알린다.
  * 쓰기 요청은 사전 조회를 거친 뒤라 앱키가 원인일 가능성이 낮아 조회 요청에만 붙인다.
  */
