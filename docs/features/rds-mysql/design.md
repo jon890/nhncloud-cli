@@ -70,7 +70,8 @@ flowchart TD
 - 사용자 사전 검사는 `dbUserStatus` 를 본다. `user create` 는 `DELETED` 사용자를 중복으로 보지 않고, 같은 사용자가 `DELETING` 이면 종료 코드 3이다.
 - `user update` 와 `user delete` 는 대상이 `STABLE` 이 아니면 종료 코드 3이다. 권한이 같아도 `STABLE` 이 아니면 `unchanged` 가 아니라 종료 코드 3이다.
 - `--auth-plugin` 이나 `--tls` 를 주었는데 인스턴스 상세의 `supportAuthenticationPlugin` 이 `false` 면 종료 코드 3이다.
-- `user create` 의 비밀번호는 `--password-file` 이나 표준 입력으로만 받는다. 끝의 줄바꿈 하나(`\n` 이나 `\r\n`)를 지우고 4자 이상 256자 이하인지 본다. 앞에 BOM(U+FEFF)이 있거나 터미널에서 입력 없이 실행하면 종료 코드 3이다. 비밀번호는 미리보기, 결과, 오류 어디에도 나오지 않는다.
+- `user create` 의 비밀번호는 `--password-file` 이나 표준 입력으로만 받는다. 끝의 줄바꿈 하나(`\n` 이나 `\r\n`)를 지우고 4자 이상 256자 이하인지 본다.
+  앞에 BOM(U+FEFF)이 있거나 터미널에서 입력 없이 실행하면 종료 코드 3이다. 비밀번호는 미리보기, 결과, 오류 어디에도 나오지 않는다.
 - `user update` 는 `--authority` 만 바꾼다. 목록에서 읽은 현재 TLS 옵션을 함께 보내고 인증 플러그인과 비밀번호는 보내지 않는다. 인스턴스가 인증 플러그인을 지원하지 않으면 TLS 옵션도 보내지 않는다.
 - 인증 플러그인은 비밀번호를 바꿀 때만 바뀌므로 콘솔에서 바꾼다. 현재 권한이 `CUSTOM` 이면 바꾼 뒤 다시 `CUSTOM` 으로 돌릴 수 없다고 stderr 에 경고한다.
 - 권한(`read`, `crud`, `ddl`, `all`)은 인스턴스의 모든 스키마에 적용된다. 스키마 하나로 좁히려면 DB 에 접속해 `GRANT ... ON <schema>.*` 를 직접 실행해야 하고, 그 권한은 콘솔에 `CUSTOM` 으로 보일 수 있다.
@@ -79,9 +80,12 @@ flowchart TD
 ### 파라미터 그룹, 바이너리 로그, 스토리지
 
 - `parameter-group copy`·`set-parameters`·`reset` 과 `binlog purge` 는 응답에 작업이 없어 `--wait` 와 `--timeout` 이 없다. 요청이 접수되면 반영된 것으로 보고 `parameter-group get` 이나 `binlog list` 로 확인하라고 안내한다. `copy` 의 `--quiet` 는 새 `parameterGroupId` 를 낸다.
-- `parameter-group set-parameters` 는 파라미터 그룹의 값만 바꾼다. 미리보기는 바뀌는 항목만 전후 값과 적용 유형을 보이고, 값이 이미 같으면 요청하지 않는다. 연결된 DB 인스턴스에는 적용되지 않으며 재시작이 필요한 파라미터(`applyType` `FILE`, 추정)는 경고한다. `reset` 은 기본값과 다른 항목만 되돌린다.
+- `parameter-group set-parameters` 는 파라미터 그룹의 값만 바꾼다.
+  미리보기는 바뀌는 항목만 전후 값과 적용 유형을 보이고, 값이 이미 같으면 요청하지 않는다. 연결된 DB 인스턴스에는 적용되지 않으며 재시작이 필요한 파라미터(`applyType` `FILE`, 추정)는 경고한다.
+  `reset` 은 기본값과 다른 항목만 되돌린다.
 - `instance set-parameter-group` 은 `parameterGroupId` 만 보낸다. 엔진 버전이 다르면 종료 코드 3이고, 현재 그룹과 값이 다른 파라미터에 재시작이 필요한 것이 있으면 미리보기에 적는다.
-- `binlog purge --before <파일>` 은 그 파일을 남기고 직전까지 지운다. 파일이 없으면 종료 코드 3이고, 가장 오래된 파일이면 요청하지 않는다. 미리보기에 지울 파일 수와 크기 합을 보이고 특정 시점 복원이 안 될 수 있다고 경고한다.
+- `binlog purge --before <파일>` 은 그 파일을 남기고 직전까지 지운다. 파일이 없으면 종료 코드 3이고, 가장 오래된 파일이면 요청하지 않는다.
+  미리보기에 지울 파일 수와 크기 합을 보이고 특정 시점 복원이 안 될 수 있다고 경고한다.
 - `storage expand --size <GB>` 는 현재보다 작으면 종료 코드 3이고 2048 GB 를 넘으면 요청 전에 막는다. 같은 크기는 `unchanged` 다. 자동 확장을 쓰고 있으면 현재 설정을 함께 보낸다.
 
 ### DB 인스턴스 수명주기
