@@ -32,6 +32,42 @@
 - 65535바이트 한도는 base64 인코딩 **뒤** 문자열에 적용하고, 넘으면 종료 코드 3이다. 원본은 약 48KB 까지 들어간다.
   NHN Instance API 문서가 「base64 인코딩된 문자열 ... 65535 바이트까지 허용」 이라 적는다. 인코딩 전 기준으로 검사하면 API 가 거부할 요청을 통과시킨다.
 
+### 작업 이력
+
+노드가 갑자기 재시작됐을 때처럼, 인스턴스에 언제 어떤 작업(reboot, resize, stop 등)이 있었는지 확인하는 `instance actions` 다.
+`GET /servers/{serverId}/os-instance-actions` 를 `X-Auth-Token` 만으로 호출한다.
+
+이 API 는 NHN 공식 문서(Instance API v2, v2.1 가이드)에 없다. 아래는 2026-12-25 일반망에서 읽기 전용 호출로 확인한 값이다.
+**공공망은 확인하지 않았다.**
+
+- 응답은 HTTP 200 과 `{"instanceActions": [...]}` 다.
+- 항목의 `instance_uuid`, `request_id`(`req-<uuid>`), `action`, `start_time` 은 문자열, `user_id` 와 `project_id` 는 문자열이나 `null`, `message` 는 `null` 이었다. `message` 는 문자열도 받는다.
+- `start_time` 은 `2026-12-20T13:11:17.000000` 처럼 시간대가 없다. OpenStack Nova 와 같이 UTC 로 읽는다.
+- 응답은 최근 순이었고, 110건도 한 번에 왔다. 다음 페이지 링크는 없었다.
+- 본 작업 이름은 `create`, `start`, `stop`, `reboot`, `resize`, `confirmResize`, `evacuate` 다. 다른 값도 받아 그대로 보인다.
+- 없는 인스턴스는 HTTP 404 와 `{"itemNotFound": {"message": "Instance <instance-id> could not be found.", "code": 404}}` 다.
+
+작업 하나의 상세를 보는 명령(`instance action`)은 만들지 않는다.
+2026-12-25 실측에서 `GET .../os-instance-actions/{request_id}` 는 있는 작업에도 HTTP 404 와 `{"code": "404", "message": "Not Found"}` 였고, v2.1 주소에서도 같았다.
+NHN Cloud 가 이 API 를 열어 두지 않았다.
+
+#### 대상 지정
+
+- `<instance-id>` 와 `--name <instance-name>` 가운데 하나만 받는다. 둘 다 주거나 둘 다 없으면 요청 전에 종료 코드 3이다.
+- `--name` 은 인스턴스 목록에서 정확히 같은 이름을 찾는다. 값이 UUID 모양이어도 이름으로만 본다.
+  없으면 종료 코드 3이고, 같은 이름이 여럿이면 고르지 않고 후보 UUID 를 알리며 종료 코드 3이다.
+- `itemNotFound` 404 는 종료 코드 1과 인스턴스를 찾지 못했다는 문구다.
+  본문이 다른 404 는 API 경로 자체가 없는 경우일 수 있어, 인스턴스가 없다고 단정하지 않고 HTTP 오류로 알린다.
+
+#### 출력
+
+- 기본 출력은 최근 순이고 칸은 `action`, `start_time`(응답의 UTC 원문), `KST`, `request_id`, `user_id` 다. `null` 은 빈 칸이다.
+- `--json` 은 응답의 `instanceActions` 배열을 순서와 필드 그대로 낸다.
+- `--quiet` 는 `request_id` 만 최근 순으로 한 줄씩 낸다.
+- 빈 목록은 성공이다.
+
+NKS 가 한 작업의 `user_id` 는 작업을 요청한 사람이 아니라 대신 실행한 계정일 수 있다.
+
 ## 네트워크와 볼륨
 
 서비스마다 경로 규칙이 다르다. 실측으로 확인한 값이다.

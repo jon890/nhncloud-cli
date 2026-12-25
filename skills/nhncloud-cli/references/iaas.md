@@ -70,6 +70,26 @@ nhncloud instance resize-revert <instance-id>
 `resize` 후에는 `VERIFY_RESIZE`에서 멈춘다.
 `resize-confirm`으로 확정하거나 `resize-revert`로 롤백한다.
 
+## Instance 작업 이력
+
+인스턴스에 언제 어떤 작업(reboot, resize, stop 등)이 있었는지 조회한다. 읽기 전용이다.
+
+```bash
+nhncloud instance actions <instance-id> --json
+nhncloud instance actions --name <instance-name> [--region <region>] [--profile <name>]
+```
+
+- `<instance-id>`와 `--name` 가운데 하나만 지정한다. 둘 다 주거나 둘 다 없으면 종료 코드 3이다.
+- `--name`은 이름이 정확히 같은 인스턴스를 고른다. 없거나 여럿이면 종료 코드 3이고, 여럿이면 후보 UUID를 보여 준다.
+- 기본 출력은 최근 순이며 칸은 `action`, `start_time`(UTC), `KST`, `request_id`, `user_id`다. `null`은 빈 칸이다.
+- `--json`은 응답의 `instanceActions` 배열(`instance_uuid`, `request_id`, `action`, `start_time`, `user_id`, `project_id`, `message`)을 그대로 낸다.
+  `start_time`에는 시간대 표기가 없지만 UTC다.
+- `--quiet`는 `request_id`만 한 줄씩 낸다. 빈 목록은 종료 코드 0이다.
+- 없는 인스턴스 ID는 종료 코드 1이다.
+- NKS가 한 작업의 `user_id`는 요청한 사람이 아니라 대신 실행한 계정일 수 있다.
+- 작업 하나의 상세를 조회하는 명령은 없다. NHN Cloud가 상세 API를 열어 두지 않았다.
+- NHN 공식 문서에 없는 API이며 일반망에서만 동작을 확인했다. 공공망은 확인하지 않았다.
+
 ## Keypair
 
 ```bash
