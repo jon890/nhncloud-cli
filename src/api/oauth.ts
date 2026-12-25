@@ -24,7 +24,8 @@ function isTokenResponse(val: unknown): val is TokenResponse {
 }
 
 /**
- * Deploy API 용 access_token 을 반환한다.
+ * 공통 UAK 를 OAuth access_token 으로 교환해 반환한다(ADR-007).
+ * OAuth 를 쓰는 서비스가 모두 이 함수를 거친다. 토큰 캐시를 함께 쓰는 서비스는 token-store.ts 머리 주석이 갖는다.
  *
  * - forceRefresh=false(기본): 캐시 토큰이 유효하면 재사용한다.
  * - forceRefresh=true: 캐시를 건너뛰고 OAuth 직접 호출. 토큰을 캐시에 저장하지 않는다.

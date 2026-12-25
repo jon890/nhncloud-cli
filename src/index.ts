@@ -1,3 +1,4 @@
+// CLI 진입점. 루트 전역 옵션과 서비스별 Commander 명령을 등록한다.
 import { Command, CommanderError } from "commander";
 import chalk from "chalk";
 import { setQuiet } from "./utils/spinner.js";

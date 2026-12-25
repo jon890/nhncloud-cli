@@ -15,6 +15,9 @@ import {
   outputSkillUninstallResult,
 } from "./skills-output.js";
 
+// 공개 스킬(skills/nhncloud-cli/, npm 패키지에 담기는 사용자 가이드)의 상태 조회·설치·갱신·제거 명령.
+// 상태 판정과 전환은 skill/manager 가 갖고 여기서 다시 구현하지 않는다.
+
 const SKILL_NAME = "nhncloud-cli";
 
 interface SkillCommandOptions extends OutputOptions {

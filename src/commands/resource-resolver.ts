@@ -1,6 +1,8 @@
 import { NhnCloudCliError } from "../utils/errors.js";
 import { EXIT_PARAM_ERROR } from "../utils/exit-codes.js";
 
+// 이름 또는 UUID 로 리소스를 고르는 규칙과 --yes 확인. Load Balancer, 보안그룹, Private DNS 같은 명령이 함께 쓴다.
+
 export function requireResourceInput(value: string, label: string): string {
   const normalized = value.trim();
   if (!normalized) {

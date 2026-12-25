@@ -2,6 +2,9 @@ import { readFileSync, statSync } from "node:fs";
 import { NhnCloudCliError } from "../utils/errors.js";
 import { EXIT_PARAM_ERROR } from "../utils/exit-codes.js";
 
+// 파일이나 표준 입력에서 비밀값과 원문을 바이트 그대로 읽는 규칙. SKM, RDS for MySQL, Load Balancer 인증서 명령이 함께 쓴다.
+// 옵션 충돌, 일반 파일 검사, 크기 한도, 빈 입력 거절, 엄격한 UTF-8 해석을 여기서 정한다.
+
 export interface StdinSource {
   isTTY: boolean | undefined;
   read: () => Buffer;

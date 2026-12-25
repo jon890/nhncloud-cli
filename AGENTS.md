@@ -59,6 +59,9 @@ worktree에서 `pnpm install`이 esbuild 실행을 차단하면 설치를 반복
 이미 설치된 `node_modules/.bin/tsup`, `tsc`, `vitest`를 직접 실행해 같은 검증을 수행한다.
 
 - 변경 동작을 고정하는 대상 테스트를 먼저 실행하고, 완료 전 타입 검사·전체 테스트·빌드를 실행한다.
+- tsup 과 vitest 는 타입 검사를 대신하지 않으므로 `tsc --noEmit` 을 따로 실행한다.
+- 테스트는 순수 함수, 타입 가드, 응답 봉투, 안전 분기, 출력 계약을 먼저 고정한다.
+  HTTP 테스트는 `ky` 를 mock 하고 실제 응답 형태에 맞는 fixture 를 쓴다.
 - 명령이나 옵션을 바꾸면 생성된 명령 카탈로그와 `README.md`, `skills/nhncloud-cli/references/`를 함께 대조한다.
 - 출력 계약을 바꾸면 기본 출력·`--json`·`--quiet`·stdout/stderr·종료 코드를 모두 검증한다.
 

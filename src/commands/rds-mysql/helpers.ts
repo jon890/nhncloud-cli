@@ -18,6 +18,8 @@ import { decodeUtf8Input, readInputSource, type StdinSource } from "../input-sou
 import { parseIntegerOption } from "../parse-options.js";
 import { resolveServiceAppKey } from "../service-appkey.js";
 
+// RDS for MySQL 명령이 함께 쓰는 client 해석, 쓰기 미리보기, 사전 검사, 작업 대기와 실패 안내(ADR-047).
+
 export interface RdsMysqlCommandOptions extends OutputOptions {
   profile?: string;
   region?: string;
