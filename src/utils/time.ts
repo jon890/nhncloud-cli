@@ -80,6 +80,21 @@ export function resolveTime(input: string): string {
   );
 }
 
+const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
+
+/**
+ * UTC 시각 문자열을 KST `YYYY-MM-DD HH:mm:ss` 로 바꾼다.
+ * 시간대 표기가 없으면 로컬 시각이 아니라 UTC 로 읽는다(OpenStack Nova 응답).
+ * 읽을 수 없으면 빈 문자열이다.
+ */
+export function utcToKst(value: string): string {
+  const match = value.match(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d+)?(Z|[+-]\d{2}:\d{2})?$/);
+  if (!match) return "";
+  const timestampMs = Date.parse(`${match[1]}${match[2] ?? "Z"}`);
+  if (Number.isNaN(timestampMs)) return "";
+  return new Date(timestampMs + KST_OFFSET_MS).toISOString().slice(0, 19).replace("T", " ");
+}
+
 const MAX_RANGE_DAYS = 31;
 const MAX_LOOKBACK_DAYS = 90;
 

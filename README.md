@@ -144,9 +144,15 @@ nhncloud commands --json | jq '.commands[] | select(.path=="nks cluster list")'
 
 터미널에서 바로 써도 돼요.
 
+`instance actions` 는 `<instance-id>` 와 `--name` 가운데 하나만 받고, `--region` 과 `--profile` 도 쓸 수 있어요.
+칸은 `action`, `start_time`(UTC), `KST`, `request_id`, `user_id` 예요. `--json` 은 응답 배열을 그대로, `--quiet` 는 `request_id` 만 내요.
+NKS 가 한 작업은 `user_id` 가 요청한 사람이 아니라 대신 실행한 계정일 수 있어요.
+NHN 공식 문서에 없는 API 라 일반망에서만 확인했고, 공공망은 확인하지 않았어요.
+
 ```bash
 nhncloud instance list                                        # 인스턴스 목록
 nhncloud instance get <instance-id>                           # 인스턴스 상세
+nhncloud instance actions <instance-id>                       # 작업 이력 (reboot, resize, stop 등). --name <이름> 도 가능
 nhncloud network list                                         # VPC 목록
 nhncloud network security-group list                          # 보안그룹 목록
 nhncloud instance security-group add <instance-id> <group> --yes  # 인스턴스에 보안그룹 연결

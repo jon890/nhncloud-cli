@@ -146,6 +146,22 @@ export interface ServerVolumeAttachment {
   volumeId: string;
 }
 
+/**
+ * 인스턴스 작업 이력 항목 — `GET /servers/{id}/os-instance-actions`.
+ * NHN 문서에 없는 API 다. 필드는 2026-12-25 일반망 실측이다(docs/features/iaas/design.md).
+ */
+export interface InstanceAction {
+  instance_uuid: string;
+  request_id: string;
+  /** `create`, `reboot`, `resize` 같은 작업 이름. 알려진 값으로 좁히지 않는다. */
+  action: string;
+  /** 시간대 표기가 없는 UTC */
+  start_time: string;
+  user_id: string | null;
+  project_id: string | null;
+  message: string | null;
+}
+
 /** `POST /servers` 요청 파라미터 */
 export interface CreateServerParams {
   name: string;

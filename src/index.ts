@@ -43,6 +43,7 @@ import { deleteCommand as fipDeleteCommand } from "./commands/floatingip/delete.
 import { flavorsCommand } from "./commands/instance/flavors.js";
 import { availabilityZonesCommand } from "./commands/instance/availability-zones.js";
 import { getCommand } from "./commands/instance/get.js";
+import { actionsCommand } from "./commands/instance/actions.js";
 import { createCommand } from "./commands/instance/create.js";
 import { deleteCommand } from "./commands/instance/delete.js";
 import { startCommand, stopCommand, rebootCommand } from "./commands/instance/power.js";
@@ -299,6 +300,7 @@ instanceCommand.addCommand(listCommand);
 instanceCommand.addCommand(flavorsCommand);
 instanceCommand.addCommand(availabilityZonesCommand);
 instanceCommand.addCommand(getCommand);
+instanceCommand.addCommand(actionsCommand);
 instanceCommand.addCommand(createCommand);
 instanceCommand.addCommand(deleteCommand);
 instanceCommand.addCommand(startCommand);
