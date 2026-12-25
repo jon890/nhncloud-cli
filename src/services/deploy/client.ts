@@ -323,7 +323,7 @@ export class DeployClient {
   /**
    * 바이너리를 multipart/form-data 로 업로드한다.
    *
-   * 신규 전송 경로 — 기존 메서드는 ky `json:`(JSON body) 만 쓴다 (ADR-015).
+   * 신규 전송 경로 — 기존 메서드는 ky `json:`(JSON body) 만 쓴다.
    * - 파일 파트(binaryFile)는 command 에서 statSync 가드 후 읽은 Buffer 를 Blob 으로 감싼다.
    * - Content-Type 은 수동으로 박지 않는다 — ky 가 FormData 에서 multipart boundary 를 자동 설정한다.
    *
@@ -374,7 +374,7 @@ export class DeployClient {
   /**
    * 바이너리를 다운로드해 내용(Buffer)을 반환한다.
    *
-   * 신규 수신 경로 — 응답이 봉투 JSON 이 아니라 파일 바이너리 스트림이다 (ADR-015).
+   * 신규 수신 경로 — 응답이 봉투 JSON 이 아니라 파일 바이너리 스트림이다.
    * 다른 메서드처럼 .json()/unwrap 을 쓰면 바이너리를 JSON 으로 파싱하다 깨진다 —
    * 반드시 .arrayBuffer() 로 받는다. 성공/실패는 HTTP status(ky throwHttpErrors)로만 판정.
    * 파일 쓰기는 command 가 담당한다 (client 는 내용만 반환 — 테스트 용이).

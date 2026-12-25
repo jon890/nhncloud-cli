@@ -21,7 +21,7 @@ export function describeEnvironment(environment: CloudEnvironment): string {
 }
 
 /**
- * configure 가 쓸 망을 정한다(ADR-037).
+ * configure 가 쓸 망을 정한다(docs/features/profile-setup/design.md).
  * 기존 profile 과 다른 망을 요청하면 아무것도 저장하기 전에 사용법 오류로 멈춘다. 망을 옮기는 대신 새 profile 을 만든다.
  */
 export function resolveConfigureEnvironment(

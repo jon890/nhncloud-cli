@@ -1,4 +1,4 @@
-// 리스너, 풀, 멤버, 헬스 모니터, L7 정책과 규칙의 응답·요청 타입 (ADR-048).
+// 리스너, 풀, 멤버, 헬스 모니터, L7 정책과 규칙의 응답·요청 타입 (docs/features/loadbalancer/design.md).
 // 가드는 표와 이름 해석에 쓰는 필드만 검사한다. 나머지 필드는 --json 으로 그대로 보존한다.
 
 export const LISTENER_PROTOCOLS = ["TCP", "HTTP", "HTTPS", "TERMINATED_HTTPS"] as const;

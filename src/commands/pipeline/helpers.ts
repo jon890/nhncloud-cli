@@ -13,7 +13,7 @@ export interface PipelineExecuteOptions extends OutputOptions {
   dryRun?: boolean;
 }
 
-/** `--dry-run` 이면 true, 아니면 `--yes` 를 API 호출 전에 요구한다 (ADR-048·049 와 같은 규칙). */
+/** `--dry-run` 이면 true, 아니면 `--yes` 를 API 호출 전에 요구한다 (Load Balancer, DNS Plus 쓰기와 같은 규칙). */
 export function requireWriteMode(opts: { yes?: boolean; dryRun?: boolean }, operation: string): boolean {
   if (opts.dryRun) return true;
   if (!opts.yes) {

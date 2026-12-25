@@ -362,7 +362,7 @@ export function pipelineHost(region: string, environment: CloudEnvironment = "re
 // ── RDS for MySQL ────────────────────────────────────────────────────────────
 
 /**
- * region → RDS for MySQL API v3 host 맵 (ADR-046).
+ * region → RDS for MySQL API v4.0 host 맵 (ADR-051).
  * 일반망은 공식 문서의 kr1·kr2·jp1 만 둔다. 공공망은 판교(kr1) host 하나만 문서에 있다.
  */
 const RDS_MYSQL_HOST: Record<string, string> = {

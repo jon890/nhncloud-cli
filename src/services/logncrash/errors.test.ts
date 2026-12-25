@@ -59,7 +59,7 @@ describe("toLogncrashError", () => {
 });
 
 describe("isRateLimitError", () => {
-  // ADR-032: 서버가 HTTP 200 으로 응답하므로 상태 코드로는 걸러지지 않는다.
+  // 서버가 HTTP 200 으로 응답하므로 상태 코드로는 걸러지지 않는다.
   it.each([
     [429, "숫자"],
     ["429", "문자열"],

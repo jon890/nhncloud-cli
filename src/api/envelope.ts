@@ -15,7 +15,7 @@ export interface NhnEnvelope<T> {
 }
 
 /**
- * 봉투 실패 오류 — resultCode 를 보존한다 (ADR-032).
+ * 봉투 실패 오류 — resultCode 를 보존한다.
  * 메시지와 종료 코드는 기존과 같다. 호출부가 원인 코드로 분기할 수 있게 넓히기만 한다.
  * 서버가 HTTP 200 으로 실패를 알리는 경우가 있어(Log & Crash rate limit) HTTP 상태로는 가를 수 없다.
  */

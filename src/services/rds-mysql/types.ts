@@ -1,5 +1,5 @@
 /**
- * RDS for MySQL API v3 응답·요청 타입 (ADR-046).
+ * RDS for MySQL API v4.0 응답·요청 타입 (ADR-051).
  * 가드는 명령이 쓰는 필드만 필수로 본다. 표시만 하는 필드는 없거나 null 이어도 받고,
  * 명령이 쓰지 않는 필드는 검사하지 않는다. 문서가 nullable 여부를 밝히지 않아서다.
  */
@@ -68,7 +68,7 @@ export interface RdsMysqlDbUserCreateInput {
 
 /**
  * 권한 변경 요청 본문이다. tlsOption 은 서버가 준 현재 값을 그대로 되돌려 보내므로 string 으로 받는다.
- * authenticationPlugin 은 두지 않는다. 플러그인 변경은 비밀번호 변경이 함께 있어야 해서다 (ADR-047).
+ * authenticationPlugin 은 두지 않는다. 플러그인 변경은 비밀번호 변경이 함께 있어야 해서다.
  */
 export interface RdsMysqlDbUserUpdateInput {
   authorityType: RdsMysqlAuthorityType;
@@ -87,11 +87,11 @@ const FAILED_JOB_STATUSES: ReadonlySet<string> = new Set([
   "FAIL_TO_REGISTER",
 ]);
 
-/** 끝났지만 요청한 변경이 반영됐는지 단정할 수 없는 상태다 (ADR-047). */
+/** 끝났지만 요청한 변경이 반영됐는지 단정할 수 없는 상태다. */
 const UNCERTAIN_JOB_STATUSES: ReadonlySet<string> = new Set(["COMPLETED_WITH_ERROR", "DELETED"]);
 
 /**
- * 작업 상태를 대기 결과로 해석한다 (ADR-047).
+ * 작업 상태를 대기 결과로 해석한다 (docs/features/rds-mysql/design.md).
  * 문서에 없는 값은 아직 진행 중으로 보고 대기 상한까지 계속 조회한다.
  */
 export function classifyJobStatus(status: string): RdsMysqlJobOutcome {
@@ -495,7 +495,7 @@ export function isRdsMysqlLogFile(value: unknown): value is RdsMysqlLogFile {
 }
 
 // ---------------------------------------------------------------------------
-// 보안 그룹, 사용자 그룹, 알림 그룹, 모니터링, 이벤트 (ADR-054)
+// 보안 그룹, 사용자 그룹, 알림 그룹, 모니터링, 이벤트 (docs/features/rds-mysql/design.md)
 // ---------------------------------------------------------------------------
 
 export interface RdsMysqlDbSecurityGroup {

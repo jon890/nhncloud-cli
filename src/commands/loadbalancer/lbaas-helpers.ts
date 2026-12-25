@@ -15,7 +15,7 @@ import type { WriteModeOpts } from "../write-mode.js";
 
 export { requireWriteMode, outputDryRun, type PlannedRequest } from "../write-mode.js";
 
-// 리스너, 풀, 멤버, 헬스 모니터, L7, 인증서 명령이 함께 쓰는 해석·출력 도우미 (ADR-048).
+// 리스너, 풀, 멤버, 헬스 모니터, L7, 인증서 명령이 함께 쓰는 해석·출력 도우미 (docs/features/loadbalancer/design.md).
 
 export interface LbaasGlobalOpts extends OutputOptions {
   region?: string;

@@ -78,7 +78,7 @@ async function saveAndVerify(
 ): Promise<void> {
   // 연결 테스트
   if (doVerify) {
-    // 공공망 profile의 자격증명은 공공망 검증 주소로만 보낸다(ADR-037).
+    // 공공망 profile의 자격증명은 공공망 검증 주소로만 보낸다(docs/features/profile-setup/design.md).
     if (uak) {
       const ok = await verifyUserAccessKey(uak, environment);
       if (ok) {
@@ -230,7 +230,7 @@ async function runInteractive(opts: ConfigureOptions, requested: CloudEnvironmen
     default: defaultProfile,
   });
 
-  // 2. 망 — 새 profile 이고 --environment 가 없을 때만 묻는다. 기존 profile 의 망은 바꾸지 않는다(ADR-037).
+  // 2. 망 — 새 profile 이고 --environment 가 없을 때만 묻는다. 기존 profile 의 망은 바꾸지 않는다(docs/features/profile-setup/design.md).
   const stored = await getStoredProfileEnvironment(profileName);
   let chosen = requested;
   if (stored === undefined && chosen === undefined) {
@@ -241,7 +241,7 @@ async function runInteractive(opts: ConfigureOptions, requested: CloudEnvironmen
 
   // 3. UAK — 다른 profile 에 이미 있으면 재사용 여부 확인 (멀티 프로젝트 UAK 중복 완화)
   let uak: UserAccessKey | undefined;
-  // 같은 망의 profile 에서만 UAK 를 가져온다(ADR-037).
+  // 같은 망의 profile 에서만 UAK 를 가져온다(docs/features/profile-setup/design.md).
   const profilesWithUak = (await listProfilesWithUak(environment)).filter((p) => p !== profileName);
 
   if (profilesWithUak.length > 0) {
@@ -447,7 +447,7 @@ async function runNonInteractive(opts: ConfigureOptions, requested: CloudEnviron
   }
 
   const profileName = await resolveProfileName(opts.profile);
-  // 기존 profile 과 다른 망이면 연결 테스트와 저장 전에 멈춘다(ADR-037).
+  // 기존 profile 과 다른 망이면 연결 테스트와 저장 전에 멈춘다(docs/features/profile-setup/design.md).
   const environment = resolveConfigureEnvironment(
     profileName,
     await getStoredProfileEnvironment(profileName),

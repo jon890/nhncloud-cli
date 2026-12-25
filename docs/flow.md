@@ -47,7 +47,7 @@ flowchart TD
 - Private DNS 는 network endpoint 를 쓴다.
 - 서비스별 헤더와 응답 봉투는 그 서비스의 client 가 책임진다.
 
-서비스별 예외의 근거는 [ADR Index](adr/INDEX.md)에서 골라 읽는다.
+서비스별 규칙은 각 기능 설계에 있고, 인증 방식을 고른 근거는 [ADR Index](adr/INDEX.md)에서 골라 읽는다.
 
 ### 명령 탐색
 

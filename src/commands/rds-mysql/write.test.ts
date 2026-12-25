@@ -67,7 +67,7 @@ function pipeStdin(text: string): void {
 
 const CREATE_ARGS = ["user", "create", INSTANCE_ID, "--name", "app", "--host", "10.0.0.%", "--authority", "crud"];
 
-describe("rds-mysql 쓰기 명령 (ADR-047)", () => {
+describe("rds-mysql 쓰기 명령", () => {
   let stdoutWrite: MockInstance<typeof process.stdout.write>;
   let stderrWrite: MockInstance<typeof process.stderr.write>;
   const stdout = (): string => stdoutWrite.mock.calls.map((call) => String(call[0])).join("");

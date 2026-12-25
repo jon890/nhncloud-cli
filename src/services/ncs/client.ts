@@ -555,7 +555,7 @@ export class NcsClient {
    * workload 의 예약 실행 히스토리 목록을 반환한다.
    * GET /ncs/v1.0/appkeys/{appKey}/workloads/{workloadId}/schedulehistory
    * 응답: { header, schedulehistory: [...] } — named 필드. docs 에 X-Total-Count 헤더가 없어
-   * totalCount 는 반환하지 않는다(phase 범위 — page/size 는 후속 필요 시 추가, ADR-020 표 갱신 불필요한 범위 내 결정).
+   * totalCount 는 반환하지 않는다(page/size 는 후속 필요 시 추가).
    */
   async getWorkloadScheduleHistory(
     id: string,
@@ -836,7 +836,7 @@ export class NcsClient {
   }
 
   /**
-   * workload 가 `Running` 상태에 도달할 때까지 폴링한다 (instance client 의 waitForActive 선례, ADR-011).
+   * workload 가 `Running` 상태에 도달할 때까지 폴링한다 (instance client 의 waitForActive 선례).
    * 데드라인을 고정해두고 매 반복 남은 시간만큼만 대기해 timeoutMs 를 초과하지 않는다.
    * 타임아웃 시 마지막으로 조회한 상태를 메시지에 포함해 NhnCloudCliError(EXIT_API_ERROR) 를 던진다.
    */
@@ -923,7 +923,7 @@ export class NcsClient {
    * 악성코드 검사 설정을 변경한다.
    * POST /ncs/v1.0/appkeys/{appKey}/malware/config (method 는 POST — docs 예제 실측 확정, PUT 아님)
    * 요청 body: { enabled: boolean } — docs 필드 표기는 "String" 이나 예제 JSON 이 quote 없는 boolean
-   * 리터럴이라 실제 wire 타입은 boolean(malware.enabled 실측 확정, ADR-020 트레이드오프 절 참조).
+   * 리터럴이라 실제 wire 타입은 boolean(malware.enabled 실측 확정).
    * 응답: { header, enabled: true|false } — getMalwareConfig 와 동일한 flat 패턴.
    */
   async setMalwareConfig(enabled: boolean): Promise<NcsMalwareConfig> {

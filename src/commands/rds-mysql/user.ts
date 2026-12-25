@@ -71,7 +71,7 @@ const DELETING_USER_STATUS = "DELETING";
 
 /**
  * 바꾸거나 지울 사용자는 STABLE 이어야 한다. 다른 작업이 진행 중이거나 지워진 사용자에게
- * 요청을 겹쳐 보내지 않도록 미리보기와 반영에서 똑같이 막는다 (ADR-047).
+ * 요청을 겹쳐 보내지 않도록 미리보기와 반영에서 똑같이 막는다.
  */
 function assertDbUserStable(user: RdsMysqlDbUser, dbInstanceId: string): void {
   if (user.dbUserStatus === "STABLE") return;
@@ -142,7 +142,7 @@ const createCommand = withRdsMysqlWriteOptions(
     throw new NhnCloudCliError(`이미 있는 DB 사용자입니다: ${target}`, EXIT_PARAM_ERROR);
   }
 
-  // 비밀번호는 요청 본문에만 넣고 결과 객체에는 두지 않는다 (ADR-047).
+  // 비밀번호는 요청 본문에만 넣고 결과 객체에는 두지 않는다.
   await applyRdsMysqlWrite(
     opts,
     wait,
@@ -191,7 +191,7 @@ const updateCommand = withRdsMysqlWriteOptions(
   const user = await findDbUser(client, parsedId, parsedUserId);
   assertDbUserStable(user, parsedId);
   // 인증 플러그인은 비밀번호 없이 보내면 플러그인 변경으로 처리될 수 있어 보내지 않는다.
-  // 생략한 TLS 옵션의 처리가 문서에 없어 현재 값을 함께 보낸다. 비밀번호는 보내지 않는다 (ADR-047).
+  // 생략한 TLS 옵션의 처리가 문서에 없어 현재 값을 함께 보낸다. 비밀번호는 보내지 않는다.
   const body: RdsMysqlDbUserUpdateInput = { authorityType };
   if (instance.supportAuthenticationPlugin !== false && typeof user.tlsOption === "string") {
     body.tlsOption = user.tlsOption;

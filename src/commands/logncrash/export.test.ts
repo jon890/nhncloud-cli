@@ -270,7 +270,7 @@ describe("logncrash export v3 scroll", () => {
     });
   });
 
-  describe("조회 완료 뒤 로컬 파일 실패 (ADR-034)", () => {
+  describe("조회 완료 뒤 로컬 파일 실패", () => {
     function stderrText(): string {
       return vi
         .mocked(process.stderr.write)
@@ -558,7 +558,7 @@ describe("logncrash export v3 scroll", () => {
     expect(readFileSync(output, "utf-8")).toBe('[{"id":1},{"id":2}]\n');
   });
 
-  describe("조회 횟수 제한과 부분 결과 보존 (ADR-032)", () => {
+  describe("조회 횟수 제한과 부분 결과 보존", () => {
     const rateLimit = (): NhnEnvelopeError =>
       new NhnEnvelopeError(429, "Rate limit exceeded.");
 

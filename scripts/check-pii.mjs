@@ -41,7 +41,7 @@ export const OK_DOMAIN_SUFFIXES = [
 ];
 
 // 호스트가 이 값과 정확히 같을 때만 허용한다.
-// alpha 호스트는 ADR-024, ADR-036 이 링크한 공개 명세 주소라 접미사로 열지 않는다.
+// alpha 호스트는 ADR-024 와 Log & Crash 설계가 링크한 공개 명세 주소라 접미사로 열지 않는다.
 export const OK_DOMAINS = [
   "github.com",
   "npmjs.com",

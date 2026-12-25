@@ -98,7 +98,7 @@ export const sendCommand = new Command("send")
       logLevel = upper as LogLevel;
     }
 
-    // ── 3. 자격증명 로드 — appkey 만 사용 (secret 불요, ADR-014) ──
+    // ── 3. 자격증명 로드 — appkey 만 사용 (secret 불요) ──
     const profileName = await resolveProfileName(opts.profile);
     const environment = await getProfileEnvironment(profileName);
     const cred = await getServiceCredential("logncrash", profileName);
@@ -108,7 +108,7 @@ export const sendCommand = new Command("send")
         EXIT_CONFIG_ERROR,
       );
     }
-    // collector send 는 검색용 access token을 쓰지 않는다(ADR-014). 생성자 두 번째 인자는 생략한다.
+    // collector send 는 검색용 access token을 쓰지 않는다(docs/features/logncrash/design.md). 생성자 두 번째 인자는 생략한다.
     const client = new LogncrashClient(cred.appkey, undefined, environment);
 
     // ── 4. 전송 (spinner 내부, try/catch + leak 방지) ──

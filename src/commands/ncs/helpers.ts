@@ -123,7 +123,7 @@ function parseNcsTime(
 
 /**
  * NCS workload logs·events 시간 필터를 API가 수용하는 UTC 초 단위 `Z` 문자열로 정규화한다.
- * 두 상대시간은 호출마다 한 번 캡처한 같은 기준 시각을 사용한다(ADR-023).
+ * 두 상대시간은 호출마다 한 번 캡처한 같은 기준 시각을 사용한다.
  */
 export function normalizeNcsTimeRange(
   from?: string,
@@ -199,7 +199,7 @@ export async function resolveNcsClient(opts: {
 }
 
 /**
- * `--file <json>` 로 지정된 경로를 읽어 JSON 으로 파싱한다 (ADR-019 NKS 선례 — 복잡한 생성 입력은 파일 기반).
+ * `--file <json>` 로 지정된 경로를 읽어 JSON 으로 파싱한다 (복잡한 생성 입력은 파일 기반).
  * 순수 함수 — stdout/stderr 출력이나 confirm 로직을 섞지 않는다(io-throw-bundled-untestable 회피).
  * 읽기 전에 statSync 로 errno·파일유형·크기를 차단한다 (deploy/upload.ts 선례,
  * pitfall file-input-no-stat-guard — PR#8 지적 재발 방지). 파일 읽기 실패·디렉터리·크기초과·

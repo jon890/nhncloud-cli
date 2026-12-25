@@ -97,7 +97,7 @@ interface LatestDeployResponse extends NhnEnvelope<unknown> {
   latestStageDeployResult?: unknown;
 }
 
-/** API Gateway 조회·쓰기 API 클라이언트 (ADR-027, ADR-028). */
+/** API Gateway 조회·쓰기 API 클라이언트 (ADR-027, docs/features/apigateway/design.md). */
 export class ApiGatewayClient {
   private readonly accessToken: string;
   private readonly baseUrl: string;

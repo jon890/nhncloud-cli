@@ -43,7 +43,7 @@ export function withDnsplusWriteOptions(command: Command): Command {
     .option("--dry-run", "쓰기 없이 보낼 요청을 출력한다");
 }
 
-/** `--dry-run` 이면 true, 아니면 `--yes` 를 API 호출 전에 요구한다 (ADR-048 과 같은 규칙). */
+/** `--dry-run` 이면 true, 아니면 `--yes` 를 API 호출 전에 요구한다 (docs/features/dnsplus/design.md). */
 export function requireWriteMode(opts: DnsplusWriteOptions, operation: string): boolean {
   if (opts.dryRun) return true;
   if (!opts.yes) {

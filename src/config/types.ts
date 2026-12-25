@@ -16,7 +16,7 @@ export type CloudEnvironment = "real" | "gov";
  * 서비스별 블록. 프로젝트 appkey 처럼 그 서비스 고유의 값만 둔다. UAK 는 여기에 복제하지 않는다.
  *
  * - deploy: appkey 만. 배포 좌표(artifactId 등)는 자격증명이 아니라 명령 옵션으로 받는다(ADR-033).
- * - logncrash: appkey 만(요청 경로). 옛 파일의 secret 은 읽지 않는다(ADR-024).
+ * - logncrash: appkey 만(요청 경로). 옛 파일의 secret 은 읽지 않는다(docs/features/logncrash/design.md).
  * - ncr: Management API 경로에 넣을 appkey 만. 인증은 UAK 정적 헤더이고 OAuth 로 교환하지 않는다(ADR-016).
  * - ncs, apigateway, skm: appkey 만(요청 경로). SKM 키 저장소의 MAC 인증 값은 저장하지 않고 명령 옵션으로 받는다(ADR-039).
  * - rds-mysql: appkey 만(X-TC-APP-KEY 헤더. 프로젝트 통합 appkey 도 된다). DB 사용자 비밀번호는 저장하지 않는다.

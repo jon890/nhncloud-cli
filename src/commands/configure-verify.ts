@@ -18,7 +18,7 @@ import type { UserAccessKey, IaasCredential, CloudEnvironment } from "../config/
  * 캐시를 반드시 우회한다 (forceRefresh=true).
  * configure 재실행 시 틀린 UAK 가 캐시 히트로 false-positive 통과하는 버그를 방지.
  *
- * 이 파일의 검증은 모두 profile 의 망(environment) 주소로만 요청한다(ADR-037).
+ * 이 파일의 검증은 모두 profile 의 망(environment) 주소로만 요청한다(docs/features/profile-setup/design.md).
  */
 export async function verifyUserAccessKey(uak: UserAccessKey, environment: CloudEnvironment = "real"): Promise<boolean> {
   try {
@@ -149,7 +149,7 @@ export async function verifyLogncrash(uak: UserAccessKey, appkey: string, enviro
 }
 
 /**
- * DNS Plus appkey 로 존 목록 조회를 시도해 유효성을 검증한다 (ADR-049).
+ * DNS Plus appkey 로 존 목록 조회를 시도해 유효성을 검증한다 (docs/features/dnsplus/design.md).
  *
  * - 성공(0건 포함): true
  * - 잘못된 appkey(결과 코드 4010001) 등 인증 실패: false

@@ -83,7 +83,7 @@ import {
   type RdsMysqlSubnet,
 } from "./types.js";
 
-/** 작업 상태 조회 간격 기본값 (ADR-047). */
+/** 작업 상태 조회 간격 기본값. */
 const DEFAULT_JOB_POLL_INTERVAL_MS = 3000;
 
 type HttpMethod = "get" | "post" | "put" | "delete";
@@ -101,7 +101,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-/** 성공 판정에 쓰는 header.isSuccessful 이 있는 봉투인지 검사한다 (ADR-006, ADR-046). */
+/** 성공 판정에 쓰는 header.isSuccessful 이 있는 봉투인지 검사한다 (ADR-006). */
 function isEnvelope(value: unknown): value is Envelope {
   if (!isRecord(value)) return false;
   const header = value["header"];
@@ -710,7 +710,7 @@ export class RdsMysqlClient {
   }
 
   /**
-   * 작업이 끝날 때까지 상태를 조회한다 (ADR-047).
+   * 작업이 끝날 때까지 상태를 조회한다.
    * 상한을 넘기면 마지막으로 받은 작업과 함께 timeout 을 돌려준다. 조회 오류는 잡지 않고 그대로 던진다.
    */
   async waitForJob(jobId: string, opts: { timeoutMs: number; intervalMs?: number }): Promise<RdsMysqlJobWaitResult> {

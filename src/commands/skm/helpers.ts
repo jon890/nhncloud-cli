@@ -200,7 +200,7 @@ export async function resolveSkmClient(opts: {
   return { client: new SkmClient(accessToken, environment, appKey, opts.macAddress), profileName };
 }
 
-/** 인증서 비밀번호는 어떤 출력 형식에도 원문으로 나가지 않는다 (ADR-039). */
+/** 인증서 비밀번호는 어떤 출력 형식에도 원문으로 나가지 않는다 (docs/features/skm/design.md). */
 export function maskAuthDetail(detail: SkmAuthDetail): SkmAuthDetail {
   if (typeof detail.password !== "string") return detail;
   return { ...detail, password: "***" };
@@ -212,7 +212,7 @@ export function formatCell(value: unknown): string {
 }
 
 /**
- * 비밀값을 받으려고 부른 명령의 출력 (ADR-039).
+ * 비밀값을 받으려고 부른 명령의 출력 (docs/features/skm/design.md).
  * --json 은 응답 그대로, --quiet 은 원문 뒤에 줄바꿈 하나, 기본 출력은 터미널 제어 문자만 치환한다.
  * 입력은 끝 줄바꿈을 지우지 않으므로 --quiet 출력을 다른 skm 명령에 넘기면 줄바꿈까지 데이터가 된다.
  */
@@ -226,7 +226,7 @@ export function printSkmValue(opts: OutputOptions, value: string, raw: unknown):
   }
 }
 
-/** 키 저장소 ID 로 이름을 조회한다. 키 생성·인증 정보 API 는 이름을 받는다 (ADR-040). */
+/** 키 저장소 ID 로 이름을 조회한다. 키 생성·인증 정보 API 는 이름을 받는다. */
 export async function resolveKeyStoreName(client: SkmClient, keyStoreId: number): Promise<string> {
   const keyStore = await client.getKeyStore(keyStoreId);
   return keyStore.name;

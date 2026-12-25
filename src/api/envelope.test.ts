@@ -70,7 +70,7 @@ describe("unwrapHeader", () => {
     }
   });
 
-  // ADR-032: 봉투에만 실린 원인 코드를 보존해야 rate limit 을 다른 실패와 가를 수 있다.
+  // 봉투에만 실린 원인 코드를 보존해야 rate limit 을 다른 실패와 가를 수 있다.
   it.each([
     [429, "숫자 resultCode"],
     ["429", "문자열 resultCode"],

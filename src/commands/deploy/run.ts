@@ -72,7 +72,7 @@ export const runCommand = new Command("run")
     stopSpinner(true);
 
     // ── 4. 출력 ──
-    // --json 은 응답 원본, --quiet 는 deployKey, 표는 서버별 결과와 Task 결과다 (ADR-050).
+    // --json 은 응답 원본, --quiet 는 deployKey, 표는 서버별 결과와 Task 결과다.
     const entries = normalizeRunResult(result);
     if (!entries) {
       output(opts, {

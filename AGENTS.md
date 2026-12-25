@@ -16,7 +16,8 @@ NHN Cloud 서비스를 AWS CLI 방식으로 호출하는 TypeScript 와 Commande
 - 이 저장소에서만 쓰는 말은 `docs/glossary.md`에 둔다.
 - 코드 경계와 디렉터리 책임은 `docs/code-architecture.md`에서 관리한다.
 - 자격증명, 설정과 캐시의 형식은 코드의 타입 정의와 주석이 갖는다. `docs/data-schema.md`는 그 목차다.
-- 직관에 반하는 기술 결정은 `docs/adr/INDEX.md`에서 필요한 ADR만 찾아 읽는다.
+- 기술이나 구조를 고른 기록은 `docs/adr/INDEX.md`에서 필요한 ADR만 찾아 읽는다.
+  명령 동작, 입력 한도, 출력 형식, 쓰기 확인 규칙은 ADR 이 아니라 기능 설계에 둔다.
 - 구현·명령 목록·인증 표를 이 파일에 복제하지 않는다.
 
 ## API 근거 확인
@@ -26,7 +27,7 @@ NHN Cloud 서비스를 AWS CLI 방식으로 호출하는 TypeScript 와 Commande
 - 공식 문서로 필드 타입이나 실제 동작을 확정할 수 없으면 실제 호출로 검증하고, 검증 전에는 추측해 구현하지 않는다.
 - API 문서와 실제 응답이 다르면 타입을 추측해 넓히지 않고 실측 근거를 남긴다.
 - 새 HTTP 요청은 ADR-002와 ADR-006을, 엔드포인트·OpenStack 인증 변경은 ADR-005·ADR-010·ADR-013을 먼저 확인한다.
-- 서비스 고유 인증·응답·안전 규칙은 `docs/adr/INDEX.md`에서 해당 서비스 ADR을 찾아 확인한다.
+- 서비스 고유 인증·응답·안전 규칙은 `docs/features/<기능>/design.md`에서 확인하고, 그 방식을 고른 이유는 `docs/adr/INDEX.md`에서 찾는다.
 
 ## 코드 경계와 규칙
 
@@ -38,7 +39,7 @@ NHN Cloud 서비스를 AWS CLI 방식으로 호출하는 TypeScript 와 Commande
   각 명령을 수동 검증으로 바꾸지 않고 `src/commands/commander-errors.ts`에서 명령 트리 전체에 적용한다.
 - 데이터는 stdout, 진행 상황·경고·오류는 stderr로 분리한다.
 - 파일 export는 API 수집 완료와 파일 형식 완결을 구분한다.
-  전체 결과를 최종 경로 교체 실패 때문에 삭제하지 않으며 Log & Crash 세부 정책은 ADR-034를 따른다.
+  전체 결과를 최종 경로 교체 실패 때문에 삭제하지 않으며 Log & Crash 세부 정책은 `docs/features/logncrash/design.md`를 따른다.
 - 자동화 가능한 명령은 대화형 입력을 기다리지 않게 설계한다.
 - 위험한 변경은 API 호출 전에 `--yes`를 검증하고, `--json`·`--quiet` 출력과 종료 코드를 결정적으로 유지한다.
 - profile 해석 순서는 `src/config/credentials.ts`의 `resolveProfileName`이 소유한다.
@@ -70,7 +71,7 @@ worktree에서 `pnpm install`이 esbuild 실행을 차단하면 설치를 반복
 ## 문서와 스킬
 
 - `skills/nhncloud-cli/SKILL.md`는 공개 CLI 사용 흐름의 라우터로 유지하고, 서비스 상세는 `references/*.md`에 둔다.
-- `nhncloud skills`를 바꿀 때는 ADR-025와 `docs/features/managed-skill/design.md`가 정한 보존·거부 규칙을 유지한다.
+- `nhncloud skills`를 바꿀 때는 `docs/features/managed-skill/design.md`가 정한 보존·거부 규칙을 유지한다.
 - `.agents/skills/`는 내부 개발 워크플로우의 단일 원본이며 `.claude/skills` 심볼릭 링크를 유지한다.
 - `docs/pitfalls/`는 계획·팀 실행·코드 검토에서 반복해서 발견된 회피 패턴의 단일 원본이다. `INDEX.md`에서 변경 유형에 맞는 항목만 골라 읽는다.
 - 새 반복 함정은 `docs/pitfalls/INDEX.md`의 「축적 규칙」을 통과할 때만 남긴다.
@@ -104,7 +105,7 @@ Codex 배지를 달지 못하는 리뷰어는 지적 첫 줄을 등급 표시로
 
 ### 특히 볼 것
 
-- 근거는 `AGENTS.md` 와 `docs/adr/INDEX.md`, `docs/pitfalls/INDEX.md` 에서 변경 유형에 맞는 파일만 골라 읽는다. 자격증명, 출력, HTTP 와 안전 규칙은 `AGENTS.md` 를 단일 소스로 삼는다.
+- 근거는 `AGENTS.md` 와 `docs/features/`, `docs/adr/INDEX.md`, `docs/pitfalls/INDEX.md` 에서 변경 유형에 맞는 파일만 골라 읽는다. 자격증명, 출력, HTTP 와 안전 규칙은 `AGENTS.md` 를 단일 소스로 삼는다.
 - 명령 경로와 옵션이 바뀌었으면 Commander 트리, `README.md`, `skills/nhncloud-cli/references/` 가 서로 맞는지 본다.
 - 로직: 경계값, 빈 값, 부분 실패, 비동기 오류 전파와 중복 실행
 - 타입: `unknown` 응답의 타입 가드, nullable 필드, 근거 없는 단언

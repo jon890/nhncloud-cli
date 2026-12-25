@@ -105,7 +105,7 @@ export const deleteCommand = withOptions(new Command("delete")
           EXIT_PARAM_ERROR,
         );
       }
-      // 참조 조회는 경고 재료일 뿐이라 실패해도 삭제를 막지 않는다 (ADR-038).
+      // 참조 조회는 경고 재료일 뿐이라 실패해도 삭제를 막지 않는다.
       // 서버가 remote_group_id 쿼리를 적용하는지 확인하지 못해 응답을 다시 거른다.
       try {
         referencingRules = (await network.listSecurityGroupRulesByRemoteGroup(groupId)).filter(
