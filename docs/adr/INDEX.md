@@ -32,12 +32,18 @@ ADR 에는 기술이나 구조를 고른 기록만 둔다. 명령의 동작, 입
 - [ADR-033](033-deploy-appkey-and-coordinates.md): deploy 의 appkey 는 자격증명: 좌표에서 분리하고 named target 폐지
 - [ADR-037](037-gov-profile-endpoints.md): 공공망 profile의 endpoint 선택과 서비스별 조사 표 (OAuth, Deploy, NCR, IaaS, NKS, SKM, RDS for MySQL, Log & Crash, NCS, API Gateway, Pipeline)
 - [ADR-039](039-skm-client-auth-and-secret-output.md): Secure Key Manager 클라이언트 인증은 IPv4 와 MAC 만 지원한다
-- [ADR-041](041-release-publish-local-ci-verify.md): npm 게시는 로컬에서 사람이 하고 태그 push 워크플로는 검증만 한다
 - [ADR-044](044-http-proxy-global-dispatcher.md): HTTP 프록시는 undici `EnvHttpProxyAgent` 를 전역 dispatcher 로 설치해 모든 요청에 적용한다
 - [ADR-048](048-loadbalancer-listener-write-and-certificate.md): Load Balancer TLS 인증서는 key-manager 시크릿 컨테이너로 다룬다
 - [ADR-049](049-dnsplus-appkey-path-and-write-safety.md): DNS Plus 는 앱키를 요청 경로에 넣어 호출한다
 - [ADR-051](051-rds-mysql-v4-uak-token.md): RDS for MySQL 은 API v4.0 과 UAK 토큰으로 호출한다
 - [ADR-055](055-privatedns-write-merge-and-protection.md): Private DNS 는 IaaS Keystone 토큰과 network endpoint 를 쓴다
+- [ADR-056](056-release-publish-trusted-publishing.md): npm 게시는 태그 push 워크플로가 Trusted Publishing 으로 한다
+
+## 대체된 기록
+
+결정 전체가 바뀐 기록은 `superseded/` 에 당시 내용대로 둔다.
+
+- [ADR-041](superseded/041-release-publish-local-ci-verify.md): npm 게시는 로컬에서 사람이 하고 태그 push 워크플로는 검증만 한다. [ADR-056](056-release-publish-trusted-publishing.md)으로 대체
 
 ## 지운 번호
 

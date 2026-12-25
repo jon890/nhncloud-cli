@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 직전 태그 이후 src/ 에 추가된 명령과 옵션이 README.md 나 skills/ 에 있는지 검사한다.
 //
-// 근거: docs/adr/041-release-publish-local-ci-verify.md
+// 근거: docs/adr/056-release-publish-trusted-publishing.md
 // 사용법: node .agents/skills/release/scripts/doc-sync-check.mjs [검사할 문자열...]
 // 종료 코드: 0 모두 발견(대상이 0건인 경우 포함), 1 문서에 없는 대상이 있음,
 // 2 직전 태그나 검사 경로가 없음

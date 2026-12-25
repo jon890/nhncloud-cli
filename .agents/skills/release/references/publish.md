@@ -1,7 +1,7 @@
 # npm 게시 절차
 
 6단계에서 읽는다.
-근거는 `docs/adr/041-release-publish-local-ci-verify.md` 이다.
+근거는 `docs/adr/056-release-publish-trusted-publishing.md` 이다.
 
 ## 게시 경로 선택
 
