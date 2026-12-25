@@ -40,7 +40,10 @@ function handleCommanderError(command: Command, error: CommanderError): never {
   throw error;
 }
 
-/** 완성된 Commander 트리 전체에 CLI 종료 코드 정책과 알 수 없는 옵션 안내를 적용한다. */
+/**
+ * 완성된 Commander 트리 전체에 CLI 종료 코드 정책과 알 수 없는 옵션 안내를 적용한다.
+ * 필수 옵션 누락만 종료 코드 3 으로 바꾼다(ADR-035). Commander 가 이미 stderr 에 낸 오류는 최상위 처리부가 다시 내지 않는다.
+ */
 export function configureCommanderExitCodes(root: Command): void {
   root.exitOverride((error) => handleCommanderError(root, error));
 

@@ -1,3 +1,5 @@
+// 알 수 없는 옵션이 위치 인수를 가리킬 때의 안내 판정. Commander 객체를 받지 않는 순수 함수라 명령 트리 없이 테스트한다.
+
 export interface HintArgument {
   name: string;
   required: boolean;

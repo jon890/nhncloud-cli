@@ -40,6 +40,8 @@ function isKeystoneTokenResponse(val: unknown): val is KeystoneTokenResponse {
 
 /**
  * iaas Keystone v2 토큰을 반환한다.
+ * IaaS 서비스가 함께 쓴다. privatedns 는 networkEndpoint 를 쓰고, Load Balancer 인증서의 key-manager 주소는
+ * 여기서 돌려주지 않고 endpoints.ts 에서 region 과 망으로 만든다.
  *
  * - forceRefresh=false(기본): profile+region 캐시가 유효하면 재사용한다.
  * - forceRefresh=true: 캐시 읽기·쓰기 모두 건너뛴다.

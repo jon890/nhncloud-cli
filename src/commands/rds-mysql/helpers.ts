@@ -18,6 +18,8 @@ import { decodeUtf8Input, readInputSource, type StdinSource } from "../input-sou
 import { parseIntegerOption } from "../parse-options.js";
 import { resolveServiceAppKey } from "../service-appkey.js";
 
+// RDS for MySQL 명령이 함께 쓰는 client 해석, 쓰기 미리보기, 사전 검사, 작업 대기와 실패 안내(ADR-047).
+
 export interface RdsMysqlCommandOptions extends OutputOptions {
   profile?: string;
   region?: string;
@@ -33,7 +35,7 @@ export function withRdsMysqlOptions(command: Command): Command {
 }
 
 /**
- * ID 인자는 UUID 만 받는다. 이름 해석은 하지 않는다 (docs/flow.md 「RDS for MySQL」).
+ * ID 인자는 UUID 만 받는다. 이름 해석은 하지 않는다 (docs/features/rds-mysql/design.md 「조회」).
  * 앞뒤 공백을 지우지 않고 그대로 거른다.
  */
 export function parseUuidArgument(value: string, label: string): string {

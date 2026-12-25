@@ -32,6 +32,10 @@ import {
 } from "./configure-verify.js";
 import { skillRecoveryCommand } from "./skills-output.js";
 
+// doctor 는 진단 보고서 하나를 만들어 텍스트, --json, --quiet 로 낸다(ADR-042).
+// 파일 진단은 config 의 inspectCredentialsFile·inspectConfigFile 이 갖고, 이 둘은 상태를 예외 대신 값으로 돌려주며 비밀값을 담지 않는다.
+// 스킬 판정은 skill/manager 를 부르고, 연결 확인은 configure-verify 의 검증 함수를 그대로 쓴다. doctor 전용 HTTP 요청은 만들지 않는다.
+
 const SKILL_ERROR_REASON = "공개 스킬 상태를 판정하지 못했습니다";
 
 export type DoctorConnectionTarget = "userAccessKey" | "iaas" | "logncrash" | "ncr" | "ncs";

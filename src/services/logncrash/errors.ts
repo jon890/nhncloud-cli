@@ -35,6 +35,7 @@ export function withRateLimitHint(err: NhnCloudCliError): NhnCloudCliError {
   );
 }
 
+/** Log & Crash 500 응답. 문의에 필요한 requestId 를 보존한다. */
 export class LogncrashServerError extends NhnCloudCliError {
   public readonly requestId: string | null;
 

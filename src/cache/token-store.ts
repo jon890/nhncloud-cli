@@ -3,6 +3,19 @@ import { dirname, join } from "node:path";
 import { homedir } from "node:os";
 import { createHash, randomBytes } from "node:crypto";
 
+// 토큰 캐시. ~/.nhncloud/cache/ 아래에 mode 0600 으로 두고 만료 전에는 재사용한다.
+//
+// - user-access-token-<profile>.json: OAuth access_token. 계정 단위 토큰이라 deploy, ncs, logncrash 검색,
+//   apigateway, skm, rds-mysql, pipeline 이 함께 쓴다(ADR-007).
+// - iaas-token-<profile>-<region>.json: Keystone token 과 region 별 compute·image·network·blockStorage·nks endpoint.
+//   instance, network, volume, floatingip, loadbalancer, nks, privatedns 가 함께 쓴다(ADR-010, ADR-013, ADR-019).
+//
+// 토큰 말고는 캐시하지 않는다. 서비스 응답, 검색 결과, SKM 비밀값과 키 원문, DB 사용자 비밀번호,
+// Load Balancer 인증서의 key-manager 주소와 시크릿 내용은 파일에 쓰지 않는다. NCR 은 정적 헤더 인증이라 토큰이 없다.
+//
+// credentialHash 는 발급에 쓴 값 배열을 JSON.stringify 한 것의 SHA-256 이다.
+// OAuth 는 [environment, uakId, uakSecret], IaaS 는 [environment, tenantId, username, password] 다.
+// 지금 값과 다르면 캐시를 버리고 다시 발급한다(ADR-021, ADR-037).
 const CACHE_DIR = join(homedir(), ".nhncloud", "cache");
 
 /** 발급 자격의 SHA-256 지문. 캐시 무효화 비교용 — 자격 평문을 저장하지 않는다 (ADR-021). */

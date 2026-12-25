@@ -63,6 +63,9 @@ function findPackageRoot(bundleDir: string): string {
   }
 }
 
+/**
+ * 관리 저장소의 기준 디렉터리. XDG_DATA_HOME 이 절대 경로면 그 아래, 없거나 상대 경로면 ~/.local/share 아래다.
+ */
 export function resolveSkillDataRoot(homeDir: string, xdgDataHome?: string): string {
   if (xdgDataHome && path.isAbsolute(xdgDataHome)) {
     return path.join(xdgDataHome, "nhncloud-cli");

@@ -4,6 +4,16 @@ import path from "node:path";
 import { NhnCloudCliError } from "../utils/errors.js";
 import { EXIT_PARAM_ERROR } from "../utils/exit-codes.js";
 
+// 관리 저장소의 매니페스트(.nhncloud-skill.json)와 콘텐츠 해시. 버전과 콘텐츠가 맞는지 판정할 때 쓴다(ADR-025).
+// 매니페스트는 외부 파일이므로 읽을 때 모든 필드를 타입 가드로 검사한다.
+//
+// 콘텐츠 해시 계산:
+// 1. 매니페스트를 뺀 SKILL.md 와 references/ 아래 정규 파일만 넣는다.
+// 2. 심볼릭 링크와 정규 파일이 아닌 항목은 거부한다.
+// 3. 상대 경로는 `/` 구분자로 맞추고 코드 포인트 순으로 정렬한다.
+// 4. 해시 입력은 UTF-8 바이트 `nhncloud-skill-content-v1\0` 으로 시작한다.
+// 5. 파일마다 상대 경로와 콘텐츠를 unsigned 64-bit big-endian 길이로 구분한다.
+// 6. 길이는 실제 바이트 길이다. 줄바꿈과 파일 내용은 정규화하지 않는다.
 export const MANIFEST_FILE_NAME = ".nhncloud-skill.json";
 
 const HASH_PREFIX = Buffer.from("nhncloud-skill-content-v1\0", "utf8");

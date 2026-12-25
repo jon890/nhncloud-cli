@@ -3,6 +3,8 @@ import { readHttpErrorBody, toNhnCloudCliError } from "../../api/httpError.js";
 import { NhnCloudCliError } from "../../utils/errors.js";
 import { sanitizeForTerminal } from "../../utils/terminal.js";
 
+// Network 와 Private DNS 쓰기 요청이 함께 쓰는 오류 변환.
+
 /** 서버가 거부 사유를 본문에 담아 돌려주는 상태 코드. 그 밖의 상태 코드는 공용 변환 결과를 쓴다. */
 const REJECTION_STATUSES = new Set([400, 409]);
 

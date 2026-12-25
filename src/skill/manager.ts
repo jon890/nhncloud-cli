@@ -24,6 +24,16 @@ import {
   readSkillManifest,
 } from "./manifest.js";
 
+// 공개 스킬의 관리 저장소와 활성 링크 전환(ADR-025, ADR-043).
+//
+// - 관리 저장소: <dataRoot>/skills/<패키지 버전>-<콘텐츠 SHA-256 hex>/. 같은 저장소가 있으면 매니페스트와 콘텐츠를 검증한 뒤 재사용한다.
+// - 활성 링크: ~/.claude/skills/nhncloud-cli(Claude Code)와 ~/.agents/skills/nhncloud-cli(Codex)가 같은 관리 저장소를 가리킨다.
+//   두 부모 디렉터리의 realpath 가 같으면 활성 항목 하나로 다룬다.
+// - 새 저장소와 활성 링크는 같은 파일시스템의 임시 경로에서 만든 뒤 rename 으로 바꾼다.
+// - --force 로 사용자 항목이나 손상된 저장소를 바꾸면 같은 상위 디렉터리에 UTC 시각이 든 백업을 남긴다.
+// - uninstall 은 두 활성 링크만 지우고 관리 저장소는 보존한다.
+//
+// 에이전트 이름(claude, codex)으로 활성 경로를 정한다. inspectAgentSkill 은 경로 하나를, inspectSkill 은 두 경로를 합쳐 판정한다.
 const PACKAGE_NAME = "@bifos/nhncloud-cli";
 const SKILL_NAME = "nhncloud-cli";
 const DIGEST_HEX_PATTERN = /^[0-9a-f]{64}$/;
