@@ -83,6 +83,87 @@ export interface FloatingIp {
   label?: string;
 }
 
+/** 공인 IP 가 붙은 자원의 종류를 아는 데 쓰는 포트 요약 — `GET /v2.0/ports`. */
+export interface NetworkPort {
+  id: string;
+  /** 포트를 쓰는 자원의 종류 (예: compute:<az>, neutron:LOADBALANCERV2, goblin:natgateway) */
+  device_owner?: string | null;
+}
+
+/**
+ * NAT Gateway — `GET /v2.0/natgateways`.
+ * id·name·status 밖의 필드는 비어 있어도 조회가 실패하지 않게 optional 로 둔다
+ * (ACTIVE 가 아닌 상태의 응답은 확인하지 못했다).
+ */
+export interface NatGateway {
+  id: string;
+  name: string;
+  status: string;
+  description?: string | null;
+  vpc_id?: string | null;
+  subnet_id?: string | null;
+  port_id?: string | null;
+  floatingips_id?: string | null;
+  floating_ip?: string | null;
+  fixed_ip?: string | null;
+  /** UTC (예: 2025-02-24 06:20:36) */
+  create_time?: string | null;
+  tenant_id?: string | null;
+  project_id?: string | null;
+}
+
+/** 라우팅 테이블 목록과 상세가 함께 갖는 필드. */
+interface RoutingTableBase {
+  id: string;
+  name: string;
+  default_table: boolean;
+  /** true 분산형, false 중앙 집중형 */
+  distributed: boolean;
+  state?: string | null;
+  /** 인터넷 게이트웨이가 없으면 없거나 null */
+  gateway_id?: string | null;
+  gateway_name?: string | null;
+  create_time?: string | null;
+  tenant_id?: string | null;
+}
+
+export interface RoutingTableResourceRef {
+  id: string;
+  name?: string | null;
+}
+
+/** 목록(`GET /v2.0/routingtables?detail=true`)의 항목 — vpcs·subnets 가 객체 배열이다. */
+export interface RoutingTableSummary extends RoutingTableBase {
+  vpcs: RoutingTableResourceRef[];
+  subnets: RoutingTableResourceRef[];
+}
+
+export interface Route {
+  cidr: string;
+  /** 로컬 경로는 `local` */
+  gateway: string;
+  id?: string | null;
+  mask?: number | null;
+  gateway_id?: string | null;
+  description?: string | null;
+  routingtable_id?: string | null;
+  tenant_id?: string | null;
+}
+
+/** 상세(`GET /v2.0/routingtables/{id}`) — 목록과 달리 vpcs·subnets 가 ID 문자열 배열이다. */
+export interface RoutingTableDetail extends RoutingTableBase {
+  vpcs: string[];
+  subnets: string[];
+  routes: Route[];
+}
+
+/** `GET /v2.0/routingtables/{id}/related_gateways` 의 항목. */
+export interface RelatedGateway {
+  type: string;
+  id?: string | null;
+  name?: string | null;
+}
+
 /** Floating IP 발급 파라미터 — floating_network_id 만 필수. */
 export interface CreateFloatingIpParams {
   floating_network_id: string;

@@ -151,3 +151,75 @@ describe("NetworkClient 보안그룹 쓰기", () => {
     expect(vi.mocked(ky.get).mock.calls[0]?.[1]?.searchParams).toStrictEqual({ remote_group_id: "group-2" });
   });
 });
+
+describe("NetworkClient NAT Gateway·라우팅 테이블·포트 조회", () => {
+  const client = new NetworkClient("token", endpoint);
+  const headers = { "X-Auth-Token": "token" };
+  const natGateway = { id: "nat-1", name: "nat", status: "ACTIVE", floating_ip: "203.0.113.10" };
+  const tableBase = { id: "rt-1", name: "default", default_table: true, distributed: true };
+  const summary = { ...tableBase, vpcs: [{ id: "vpc-1", name: "main" }], subnets: [] };
+  const detail = {
+    ...tableBase, vpcs: ["vpc-1"], subnets: ["subnet-1"],
+    routes: [{ id: "route-1", cidr: "192.168.0.0/24", mask: 24, gateway: "local" }],
+  };
+
+  beforeEach(() => vi.clearAllMocks());
+
+  it("조회 경로와 응답 키를 쓰고 목록만 detail=true 를 보낸다", async () => {
+    const cases = [
+      { invoke: () => client.listPorts(), path: "/ports", body: { ports: [{ id: "port-1" }] } },
+      { invoke: () => client.listNatGateways(), path: "/natgateways", body: { natgateways: [natGateway] } },
+      { invoke: () => client.getNatGateway("nat/1"), path: "/natgateways/nat%2F1", body: { natgateway: natGateway } },
+      { invoke: () => client.listRoutingTables(), path: "/routingtables", body: { routingtables: [summary] } },
+      { invoke: () => client.getRoutingTable("rt/1"), path: "/routingtables/rt%2F1", body: { routingtable: detail } },
+      { invoke: () => client.listRelatedGateways("rt-1"), path: "/routingtables/rt-1/related_gateways",
+        body: { gateways: [{ id: "gw-1", type: "goblin:natgateway", name: "nat" }] } },
+    ];
+    for (const testCase of cases) {
+      reply(testCase.body);
+      await testCase.invoke();
+      expect(ky.get).toHaveBeenLastCalledWith(endpoint + testCase.path, expect.objectContaining({ headers, retry: 0 }));
+    }
+    const searchParams = vi.mocked(ky.get).mock.calls.map((call) => call[1]?.searchParams);
+    expect(searchParams).toEqual([undefined, undefined, undefined, { detail: "true" }, undefined, undefined]);
+  });
+
+  it("표에 쓰지 않는 필드가 없거나 null 이어도 NAT Gateway 를 받는다", async () => {
+    const building = { id: "nat-2", name: "", status: "BUILD", port_id: null, floating_ip: null };
+    reply({ natgateways: [natGateway, building] });
+    await expect(client.listNatGateways()).resolves.toEqual([natGateway, building]);
+  });
+
+  it("상세의 vpcs·subnets 는 ID 배열, 목록은 객체 배열만 받는다", async () => {
+    reply({ routingtable: detail });
+    await expect(client.getRoutingTable("rt-1")).resolves.toEqual(detail);
+    reply({ routingtables: [{ ...summary, vpcs: ["vpc-1"] }] });
+    await expect(client.listRoutingTables()).rejects.toMatchObject({ exitCode: EXIT_API_ERROR });
+    reply({ routingtable: { ...detail, vpcs: [{ id: "vpc-1", name: "main" }] } });
+    await expect(client.getRoutingTable("rt-1")).rejects.toMatchObject({ exitCode: EXIT_API_ERROR });
+  });
+
+  it("인터넷 게이트웨이와 경로의 선택 필드가 없거나 null 이어도 받는다", async () => {
+    const table = {
+      ...detail, gateway_id: null, gateway_name: null,
+      routes: [{ cidr: "0.0.0.0/0", gateway: "192.168.0.1", gateway_id: null, description: null }],
+    };
+    reply({ routingtable: table });
+    await expect(client.getRoutingTable("rt-1")).resolves.toEqual(table);
+  });
+
+  it("필드 타입이 다르거나 배열이 없으면 API 오류다", async () => {
+    const cases = [
+      { body: { natgateways: [{ ...natGateway, floating_ip: 1 }] }, invoke: () => client.listNatGateways() },
+      { body: { natgateway: [natGateway] }, invoke: () => client.getNatGateway("nat-1") },
+      { body: { routingtables: [{ ...summary, default_table: "true" }] }, invoke: () => client.listRoutingTables() },
+      { body: { routingtable: { ...detail, routes: [{ cidr: "0.0.0.0/0" }] } }, invoke: () => client.getRoutingTable("rt-1") },
+      { body: { gateways: [{ name: "gw" }] }, invoke: () => client.listRelatedGateways("rt-1") },
+      { body: {}, invoke: () => client.listPorts() },
+    ];
+    for (const testCase of cases) {
+      reply(testCase.body);
+      await expect(testCase.invoke()).rejects.toMatchObject({ exitCode: EXIT_API_ERROR });
+    }
+  });
+});
