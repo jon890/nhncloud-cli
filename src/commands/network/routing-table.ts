@@ -12,9 +12,11 @@ interface RoutingTableOpts extends OutputOptions {
   profile?: string;
 }
 
-// `goblin:transition`, `goblin:asterisk` 처럼 뜻을 확인하지 못한 값은 넣지 않고 원문을 보인다.
+// 공식 VPC API 가이드의 gateways.type 표에 있는 값이다. 표에 없는 값은 원문을 보인다.
 const GATEWAY_TYPE_LABELS = new Map([
   ["goblin:natgateway", "NAT Gateway"],
+  ["goblin:transition", "Transit Gateway"],
+  ["goblin:asterisk", "Transit Hub Attachment"],
   ["goblin:vpngateway", "VPN Gateway"],
   ["goblin:colocation_gateway", "Colocation Gateway"],
   ["goblin:peering", "Peering"],

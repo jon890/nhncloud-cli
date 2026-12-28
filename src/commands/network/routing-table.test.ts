@@ -31,7 +31,9 @@ const detail = {
 const gateways = [
   { id: "gw-1", type: "goblin:natgateway", name: "my-nat" },
   { id: "gw-2", type: "goblin:peering", name: "my-peering" },
-  { id: "gw-3", type: "goblin:asterisk", name: "unknown-kind" },
+  { id: "gw-3", type: "goblin:asterisk", name: "hub-1" },
+  { id: "gw-4", type: "goblin:transition", name: "transit-1" },
+  { id: "gw-5", type: "goblin:newkind", name: "unknown-kind" },
 ];
 
 function httpError(status: number): unknown {
@@ -86,7 +88,7 @@ describe("network routing-table 명령", () => {
     replyByUrl();
     await run("routing-table", "get", "rt-1");
     for (const text of ["routes", "local", "gw-9", "outbound", "related_gateways", "NAT Gateway", "my-nat",
-      "Peering", "goblin:asterisk", "vpc-1", "subnet-1"]) {
+      "Peering", "Transit Hub Attachment", "Transit Gateway", "goblin:newkind", "vpc-1", "subnet-1"]) {
       expect(written()).toContain(text);
     }
     expect(written()).not.toContain("goblin:natgateway");

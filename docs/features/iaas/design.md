@@ -118,7 +118,7 @@ NAT Gateway 에 붙은 공인 IP 를 쓰지 않는 IP 로 잘못 보고 반납 �
 - `routing-table list` 의 칸은 `id`, `name`, `default_table`, `routing_type`(`distributed`, `centralized`), `gateway_name`, `vpcs`, `subnets`(둘 다 이름) 다.
 - `routing-table get` 은 테이블 정보, 경로(`cidr`, `gateway`, `gateway_id`, `description`), 연결된 게이트웨이(종류, 이름)를 보인다.
   - 어느 경로가 어느 게이트웨이로 가는지는 API 가 알려 주지 않으므로 둘을 짝짓지 않는다.
-  - 게이트웨이 종류는 값의 이름만으로 뜻이 분명한 것만 읽는 이름으로 바꾼다. `goblin:transition`, `goblin:asterisk` 와 그 밖의 값은 원문을 보인다.
+  - 게이트웨이 종류는 공식 문서의 표에 있는 값을 읽는 이름으로 바꾼다. `goblin:transition` 은 Transit Gateway, `goblin:asterisk` 는 Transit Hub Attachment 다. 표에 없는 값은 원문을 보인다.
   - `related_gateways` 조회가 실패해도 상세는 성공하고 stderr 로 알린다.
   - `--json` 은 `routingtable` 의 필드에 `related_gateways` 를 더한 객체다. 조회에 실패하면 `related_gateways` 는 `null` 이다.
   - `--quiet` 는 id 만 내므로 `related_gateways` 를 조회하지 않는다.
