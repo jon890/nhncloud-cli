@@ -23,8 +23,19 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # 아래의 머지 여부 검사에 origin/main 의 이력이 필요하다.
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # main 에 머지되지 않은 커밋이 태그만으로 게시되는 것을 막는다.
+      - name: Verify tag commit is merged into main
+        run: |
+          if ! git merge-base --is-ancestor HEAD refs/remotes/origin/main; then
+            echo "tag ${GITHUB_REF_NAME} does not point to a commit merged into main" >&2
+            exit 1
+          fi
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4

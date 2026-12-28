@@ -16,7 +16,16 @@ gh variable list | grep NPM_TRUSTED_PUBLISHING
 
 `NPM_TRUSTED_PUBLISHING` 이 꺼졌을 때만 쓰는 예비 경로다.
 
-1. 에이전트가 저장소 루트에서 `npm publish --access public --dry-run` 을 실행해 파일 목록, 버전, 크기를 사용자에게 보인다. 의도하지 않은 파일이 섞였으면 멈춘다.
+1. 에이전트가 저장소 루트에서 태그의 커밋을 체크아웃하고 다시 빌드한다. 작업 트리와 `dist` 가 릴리스 브랜치 상태로 남아 있으면 태그 run 이 검증한 것과 다른 내용이 같은 버전으로 게시된다.
+
+   ```bash
+   [ -z "$(git status --porcelain)" ] || { echo "STOP: 커밋하지 않은 변경이 있다"; exit 1; }
+   git switch --detach "$TAG"
+   pnpm install --frozen-lockfile && pnpm run build && pnpm run verify:package || { echo "STOP: 빌드나 검증이 실패했다"; exit 1; }
+   npm publish --access public --dry-run
+   ```
+
+   `--dry-run` 의 파일 목록, 버전, 크기를 사용자에게 보인다. 의도하지 않은 파일이 섞였으면 멈춘다. 게시가 끝나면 `git switch main` 으로 돌아온다.
 2. 사용자에게 아래 명령을 직접 실행해 달라고 요청한다. 추가 인자 없이 실행한다.
 
    ```bash
