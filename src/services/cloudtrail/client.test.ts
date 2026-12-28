@@ -215,6 +215,39 @@ describe("CloudTrail 실패 응답", () => {
 });
 
 describe("CloudTrail 오류의 비밀값", () => {
+  it("JSON 이 아닌 본문이면 본문 조각 없이 형식 오류만 알린다", async () => {
+    let parseError: unknown;
+    try {
+      JSON.parse(`${APPKEY} is an invalid appkey. ${UAK_SECRET}`);
+    } catch (error) {
+      parseError = error;
+    }
+    expect((parseError as Error).message).toContain(APPKEY.slice(0, 5));
+    reject(parseError);
+
+    await expect(errorOf()).resolves.toMatchObject({
+      message: "CloudTrail API 응답이 JSON 형식이 아닙니다.",
+      exitCode: EXIT_API_ERROR,
+    });
+  });
+
+  it("resultCode 가 문자열이 아니어도 앱키와 UAK 를 가린다", async () => {
+    respond({ header: { resultCode: [APPKEY, UAK_SECRET], resultMessage: "실패", isSuccessful: false } });
+
+    const { message } = await errorOf();
+
+    expectNoSecrets(message);
+    expect(message).toContain("<appkey>");
+  });
+
+  it("성공 응답의 키 이름에 든 앱키도 가린다", async () => {
+    respond({ ...success, page: { ...success.page, content: [{ [APPKEY]: "값" }] } });
+
+    const result = await new CloudTrailClient(UAK_ID, UAK_SECRET, APPKEY).searchEvents(request);
+
+    expect(result.page.content).toEqual([{ "<appkey>": "값" }]);
+  });
+
   it("서버 메시지에 섞인 앱키와 UAK 를 가린다", async () => {
     respond(failure(12345, `invalid ${APPKEY} ${UAK_ID} ${UAK_SECRET} at ${REAL_URL}`));
 

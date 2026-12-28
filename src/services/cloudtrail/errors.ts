@@ -13,14 +13,14 @@ export const PERMISSION_HINT = `${CLOUDTRAIL_PERMISSION} 권한이 있는지 확
 /**
  * 봉투 header 의 실패를 사용자 오류로 바꾼다. 종료 코드는 1 이다.
  * 권한 오류의 결과 코드는 문서에 없어 코드를 추측해 나누지 않고, 앱키 오류가 아니면 필요한 권한을 함께 알린다.
- * resultMessage 는 호출부가 비밀값을 가린 뒤 넘긴다.
+ * resultCode 와 resultMessage 는 호출부가 비밀값을 가린 뒤 넘긴다.
  */
 export function cloudTrailEnvelopeError(
-  resultCode: unknown,
+  resultCode: string,
   resultMessage: string,
   eventIdOmitted: boolean,
 ): NhnCloudCliError {
-  const code = sanitizeForTerminal(String(resultCode));
+  const code = sanitizeForTerminal(resultCode);
   const lines = [`CloudTrail API 오류: ${sanitizeForTerminal(resultMessage)} (resultCode ${code})`];
 
   if (code === INVALID_APPKEY_CODE) {

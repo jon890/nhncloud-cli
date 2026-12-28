@@ -69,23 +69,22 @@ export class CloudTrailClient {
   }
 
   /**
-   * 응답의 구조는 그대로 두고 문자열 값에서 이 요청에 쓴 앱키와 UAK 만 가린다.
+   * 응답의 구조는 그대로 두고 문자열 값과 키 이름에서 이 요청에 쓴 앱키와 UAK 만 가린다.
    * 이벤트의 appKey, request, response 에 같은 값이 들어 있을 수 있다.
    */
   private maskResponse<T>(value: T): T {
     if (typeof value === "string") return this.maskSecrets(value) as T;
     if (Array.isArray(value)) return value.map((item) => this.maskResponse(item)) as T;
     if (isRecord(value)) {
-      return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, this.maskResponse(item)])) as T;
+      return Object.fromEntries(Object.entries(value).map(([key, item]) => [this.maskSecrets(key), this.maskResponse(item)])) as T;
     }
     return value;
   }
 
   private envelopeError(header: Record<string, unknown>, request: CloudTrailSearchRequest): NhnCloudCliError {
     const message = header["resultMessage"];
-    const code = header["resultCode"];
     return cloudTrailEnvelopeError(
-      typeof code === "string" ? this.redact(code) : code,
+      this.redact(String(header["resultCode"])),
       this.redact(typeof message === "string" ? message : ""),
       request.eventId === undefined,
     );
@@ -106,6 +105,10 @@ export class CloudTrailClient {
       }
       if (header) return this.envelopeError(header, request);
       return new NhnCloudCliError(`CloudTrail API 호출 실패 (${status})`, EXIT_API_ERROR);
+    }
+    // JSON 파싱 오류의 메시지는 본문을 잘라 담아, 잘린 비밀값을 가리지 못한다.
+    if (err instanceof SyntaxError) {
+      return new NhnCloudCliError("CloudTrail API 응답이 JSON 형식이 아닙니다.", EXIT_API_ERROR);
     }
     const converted = toNhnCloudCliError(err);
     return new NhnCloudCliError(this.redact(converted.message), converted.exitCode);
