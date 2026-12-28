@@ -11,6 +11,7 @@ const ENDPOINTS: Record<string, string> = {
   deploy: "https://api-deploy.nhncloudservice.com",
   skm: "https://api-keymanager.nhncloudservice.com",
   dnsplus: "https://dnsplus.api.nhncloudservice.com",
+  cloudtrail: "https://cloud-trail.api.nhncloudservice.com",
 };
 const GOV_ENDPOINTS: Record<string, string> = {
   logncrash: "https://api-lncs-search.gov-nhncloudservice.com",
@@ -18,6 +19,7 @@ const GOV_ENDPOINTS: Record<string, string> = {
   deploy: "https://api-tcd.gov-nhncloudservice.com",
   skm: "https://api-keymanager.gov-nhncloudservice.com",
   dnsplus: "https://dnsplus.api.gov-nhncloudservice.com",
+  cloudtrail: "https://cloud-trail.api.gov-nhncloudservice.com",
 };
 
 /**

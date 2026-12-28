@@ -10,6 +10,7 @@ describe("공공망 endpoint 선택", () => {
     expect(endpointFor("deploy")).toBe("https://api-deploy.nhncloudservice.com");
     expect(endpointFor("skm")).toBe("https://api-keymanager.nhncloudservice.com");
     expect(endpointFor("dnsplus")).toBe("https://dnsplus.api.nhncloudservice.com");
+    expect(endpointFor("cloudtrail")).toBe("https://cloud-trail.api.nhncloudservice.com");
     expect(keystoneIdentityUrl()).toBe("https://api-identity-infrastructure.nhncloudservice.com/v2.0/tokens");
     expect(ncrHost("kr1")).toBe("kr1-ncr.api.nhncloudservice.com");
     expect(instanceHost("kr1")).toBe("kr1-api-instance-infrastructure.nhncloudservice.com");
@@ -27,6 +28,7 @@ describe("공공망 endpoint 선택", () => {
     expect(endpointFor("deploy", "gov")).toBe("https://api-tcd.gov-nhncloudservice.com");
     expect(endpointFor("skm", "gov")).toBe("https://api-keymanager.gov-nhncloudservice.com");
     expect(endpointFor("dnsplus", "gov")).toBe("https://dnsplus.api.gov-nhncloudservice.com");
+    expect(endpointFor("cloudtrail", "gov")).toBe("https://cloud-trail.api.gov-nhncloudservice.com");
     expect(keystoneIdentityUrl("gov")).toBe("https://api-identity-infrastructure.gov-nhncloudservice.com/v2.0/tokens");
     expect(ncrHost("kr1", "gov")).toBe("kr1-ncr.api.gov-nhncloudservice.com");
     expect(instanceHost("kr2", "gov")).toBe("kr2-api-instance-infrastructure.gov-nhncloudservice.com");
