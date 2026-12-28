@@ -86,6 +86,6 @@ flowchart TD
 - 조회 기간의 최대 길이와 보관 기간 제한
 - 권한이 없을 때의 HTTP 상태와 `resultCode`
 
-구현할 때 문서 사이트를 직접 열 수 없어, 표에서 쓰는 응답 필드 이름(`userName`, `userIp`, `eventTarget.targetMembers[].name`)은 공식 문서의 검색 결과 요약으로만 확인했다.
-테스트의 응답 fixture 도 공식 예제를 옮긴 것이 아니라 이 구조로 만든 것이다.
+표에서 쓰는 응답 필드 이름(`eventTime`, `eventId`, `userName`, `userIp`, `eventTarget.targetMembers[].name`)은 공식 가이드의 응답 예제와 같다(2026-12-28 확인).
+테스트의 응답 fixture 는 공식 예제를 그대로 옮긴 것이 아니라 같은 구조로 만든 것이다.
 첫 실호출에서 표의 칸이 `-` 로 나오면 `--json` 의 필드 이름을 먼저 대조한다.
