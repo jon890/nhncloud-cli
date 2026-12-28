@@ -43,6 +43,7 @@ interface ConfigureOptions {
   rdsMysqlAppkey?: string;
   dnsplusAppkey?: string;
   pipelineAppkey?: string;
+  cloudtrailAppkey?: string;
   deployAppkey?: string;
   verify: boolean;
 }
@@ -75,6 +76,7 @@ async function saveAndVerify(
   logncrashUak: UserAccessKey | undefined = uak,
   dnsplus: ServiceCredential | undefined = undefined,
   pipeline: ServiceCredential | undefined = undefined,
+  cloudtrail: ServiceCredential | undefined = undefined,
 ): Promise<void> {
   // 연결 테스트
   if (doVerify) {
@@ -212,6 +214,10 @@ async function saveAndVerify(
   // Pipeline 은 부작용 없는 확인 호출이 없어 연결 테스트 없이 저장만 한다.
   if (pipeline) {
     await setServiceCredential(profileName, "pipeline", pipeline);
+  }
+  // CloudTrail 은 정상 응답을 실호출로 확인하지 못해 연결 테스트 없이 저장만 한다(docs/features/cloudtrail/design.md).
+  if (cloudtrail) {
+    await setServiceCredential(profileName, "cloudtrail", cloudtrail);
   }
   if (deploy) {
     await setServiceCredential(profileName, "deploy", deploy);
@@ -435,6 +441,9 @@ async function runNonInteractive(opts: ConfigureOptions, requested: CloudEnviron
   if (opts.pipelineAppkey !== undefined && opts.pipelineAppkey.trim().length === 0) {
     throw new NhnCloudCliError("--pipeline-appkey 값은 비어 있을 수 없습니다.", EXIT_PARAM_ERROR);
   }
+  if (opts.cloudtrailAppkey !== undefined && opts.cloudtrailAppkey.trim().length === 0) {
+    throw new NhnCloudCliError("--cloudtrail-appkey 값은 비어 있을 수 없습니다.", EXIT_PARAM_ERROR);
+  }
   if (opts.deployAppkey !== undefined && opts.deployAppkey.trim().length === 0) {
     throw new NhnCloudCliError("--deploy-appkey 값은 비어 있을 수 없습니다.", EXIT_PARAM_ERROR);
   }
@@ -500,15 +509,19 @@ async function runNonInteractive(opts: ConfigureOptions, requested: CloudEnviron
     ? { appkey: opts.pipelineAppkey.trim() }
     : undefined;
 
+  const cloudtrail: ServiceCredential | undefined = opts.cloudtrailAppkey?.trim()
+    ? { appkey: opts.cloudtrailAppkey.trim() }
+    : undefined;
+
   const deploy: ServiceCredential | undefined = opts.deployAppkey?.trim()
     ? { appkey: opts.deployAppkey.trim() }
     : undefined;
 
-  if (!uak && !logncrash && !iaas && !ncr && !ncs && !apigateway && !skm && !rdsMysql && !dnsplus && !pipeline && !deploy) {
+  if (!uak && !logncrash && !iaas && !ncr && !ncs && !apigateway && !skm && !rdsMysql && !dnsplus && !pipeline && !cloudtrail && !deploy) {
     throw new NhnCloudCliError(
       "비대화형 모드: --uak-id + UAK secret, --logncrash-appkey,\n" +
         "--iaas-tenant-id + --iaas-username + iaas password,\n" +
-        "--ncr-appkey, --ncs-appkey, --apigateway-appkey, --skm-appkey, --rds-mysql-appkey, --dnsplus-appkey, --pipeline-appkey,\n" +
+        "--ncr-appkey, --ncs-appkey, --apigateway-appkey, --skm-appkey, --rds-mysql-appkey, --dnsplus-appkey, --pipeline-appkey, --cloudtrail-appkey,\n" +
         "또는 --deploy-appkey 중 하나가 필요합니다.\n" +
         "secret/password 는 노출 방지를 위해 환경변수 권장:\n" +
         "NHNCLOUD_UAK_SECRET / NHNCLOUD_IAAS_PASSWORD.",
@@ -541,6 +554,7 @@ async function runNonInteractive(opts: ConfigureOptions, requested: CloudEnviron
     logncrashUak,
     dnsplus,
     pipeline,
+    cloudtrail,
   );
 }
 
@@ -569,6 +583,7 @@ export const configureCommand = new Command("configure")
   .option("--rds-mysql-appkey <key>", "RDS for MySQL appkey (비대화형)")
   .option("--dnsplus-appkey <key>", "DNS Plus appkey (비대화형)")
   .option("--pipeline-appkey <key>", "Pipeline appkey (비대화형)")
+  .option("--cloudtrail-appkey <key>", "CloudTrail appkey (비대화형, 연결 테스트 없이 저장)")
   .option("--deploy-appkey <key>", "deploy appkey (비대화형)")
   .option("--no-verify", "연결 테스트 생략")
   .action(async (opts: ConfigureOptions) => {
@@ -587,6 +602,7 @@ export const configureCommand = new Command("configure")
       opts.rdsMysqlAppkey !== undefined ||
       opts.dnsplusAppkey !== undefined ||
       opts.pipelineAppkey !== undefined ||
+      opts.cloudtrailAppkey !== undefined ||
       opts.deployAppkey !== undefined;
 
     // 잘못된 --environment 는 프롬프트와 API 호출 전에 사용법 오류로 멈춘다.

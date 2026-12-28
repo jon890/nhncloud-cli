@@ -133,6 +133,7 @@ beforeEach(() => {
     resolveProfile: vi.fn(async (cliProfile?: string) => cliProfile ?? "default"),
     createSkillContext: vi.fn(() => context),
     inspectSkill: vi.fn(async (_context, agent) => (agent === "claude" ? missingSkill : missingCodexSkill)),
+    getOptionalServiceCredential: vi.fn(async () => undefined),
     connection: fakeConnection(),
   };
   exitCodeBefore = process.exitCode;
@@ -158,6 +159,7 @@ describe("doctor --json", () => {
       config: missingConfig,
       profile: { name: "default", exists: false },
       connection: { checked: false },
+      services: { cloudtrail: { appkey: "profile-unavailable", connectionCheck: "unsupported" } },
       skills: {
         agents: {
           claude: { ...missingSkill, recoveryCommand: "nhncloud skills install" },
@@ -643,5 +645,57 @@ describe("doctor --check-connection", () => {
     expect(text).toContain("ncr: ✓ 성공 (kr1)");
     expect(text).toContain("ncs: ✓ 성공 (kr1)");
     expect(text).toContain("userAccessKey: ✓ 성공\n");
+  });
+});
+
+describe("doctor 의 CloudTrail 설정 안내", () => {
+  const CLOUDTRAIL_APPKEY = "test-cloudtrail-appkey";
+
+  beforeEach(() => {
+    dependencies.inspectCredentials = vi.fn(async () => okCredentials);
+    dependencies.inspectSkill = vi.fn(async () => currentSkill);
+  });
+
+  it("appkey 가 있으면 configured 이고 값은 어떤 출력에도 넣지 않는다", async () => {
+    dependencies.getOptionalServiceCredential = vi.fn(async () => ({ appkey: CLOUDTRAIL_APPKEY }));
+
+    const json = await run("doctor", "--json");
+    const text = await run("doctor");
+
+    expect(JSON.parse(json).services.cloudtrail).toEqual({ appkey: "configured", connectionCheck: "unsupported" });
+    expect(text).toContain("appkey 설정됨");
+    expect(text).toContain("연결 확인은 지원하지 않음");
+    expect(json + text).not.toContain(CLOUDTRAIL_APPKEY);
+    expect(dependencies.getOptionalServiceCredential).toHaveBeenCalledWith("cloudtrail", "default");
+  });
+
+  it("appkey 가 없으면 configure 방법을 안내하고 ready 는 바꾸지 않는다", async () => {
+    const report = await runJson("doctor", "--json");
+    const text = await run("doctor");
+
+    expect(report.services.cloudtrail).toEqual({ appkey: "not-configured", connectionCheck: "unsupported" });
+    expect(report.ready).toBe(true);
+    expect(text).toContain("nhncloud configure --profile default --cloudtrail-appkey <key>");
+  });
+
+  it("appkey 를 읽지 못하면 profile-unavailable 이다", async () => {
+    dependencies.getOptionalServiceCredential = vi.fn(async () => {
+      throw new Error("읽기 실패");
+    });
+
+    const report = await runJson("doctor", "--json");
+
+    expect(report.services.cloudtrail.appkey).toBe("profile-unavailable");
+  });
+
+  it("--check-connection 을 줘도 CloudTrail 연결 대상은 늘지 않는다", async () => {
+    dependencies.getOptionalServiceCredential = vi.fn(async () => ({ appkey: CLOUDTRAIL_APPKEY }));
+
+    const report = await runJson("doctor", "--check-connection", "--json");
+
+    expect(report.connection.checked && Object.keys(report.connection.targets)).toEqual([
+      "userAccessKey", "iaas", "logncrash", "ncr", "ncs",
+    ]);
+    expect(report.services.cloudtrail.connectionCheck).toBe("unsupported");
   });
 });
