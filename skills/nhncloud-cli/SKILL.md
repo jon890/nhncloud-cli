@@ -31,7 +31,7 @@ description: >-
 | CLI 설치·설정·출력, 공개 스킬 관리 | [common.md](references/common.md) |
 | Log & Crash Search v3 커서 검색·scroll 대량 추출·collector 전송<br>반복 조회 자동화의 호출 비용 설계 | [logncrash.md](references/logncrash.md) |
 | Deploy 실행·조회·바이너리 전송 | [deploy.md](references/deploy.md) |
-| Compute, VPC, Block Storage, Floating IP | [iaas.md](references/iaas.md) |
+| Compute, VPC, NAT Gateway, 라우팅 테이블, Block Storage, Floating IP | [iaas.md](references/iaas.md) |
 | Load Balancer, 리스너, 풀, L7, 인증서, IP ACL | [loadbalancer.md](references/loadbalancer.md) |
 | Private DNS zone, 레코드 세트 조회·생성·수정·삭제 | [privatedns.md](references/privatedns.md) |
 | Container Registry | [ncr.md](references/ncr.md) |
