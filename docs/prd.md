@@ -31,7 +31,7 @@ AWS CLI 같은 통합 명령줄 도구가 없어 매번 토큰·엔드포인트�
 
 ### 범위
 
-다루는 서비스는 Log & Crash, Deploy, Instance·Network·Block Storage·Floating IP, Load Balancer, Private DNS, DNS Plus, NHN Container Registry, NHN Kubernetes Service, NHN Container Service, API Gateway, Secure Key Manager, RDS for MySQL, Pipeline 이다.
+다루는 서비스는 Log & Crash, Deploy, Instance·Network·Block Storage·Floating IP, Load Balancer, Private DNS, DNS Plus, NHN Container Registry, NHN Kubernetes Service, NHN Container Service, API Gateway, Secure Key Manager, RDS for MySQL, Pipeline, CloudTrail 이다.
 서비스마다 어디까지 하는지는 [흐름 문서](flow.md#상세-설계)가 가리키는 설계에 있다.
 
 CLI 는 다음을 함께 지원한다.

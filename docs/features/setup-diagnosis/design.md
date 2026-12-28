@@ -40,6 +40,7 @@ flowchart TD
 - 진단 대상 파일이 없거나 손상돼도 보고서는 나온다. 자격증명이 없는 빈 HOME 에서도 `doctor --json` 은 온전한 JSON 을 낸다.
 - 연결 확인은 `configure` 의 연결 테스트 함수를 그대로 쓰고 토큰 캐시를 읽거나 쓰지 않는다.
 - 연결 확인은 `userAccessKey`, `iaas`, `logncrash`, `ncr`, `ncs` 순서로 하나씩 한다. 한 대상의 실패는 다음 대상 확인을 막지 않는다.
+- CloudTrail 은 `cloudtrail.appkey` 설정 여부만 `services.cloudtrail` 에 낸다. 연결을 확인하지 않는다는 값(`connectionCheck: "unsupported"`)을 함께 내고, `--check-connection` 대상과 `ready` 에는 넣지 않는다.
 - `userAccessKey` 확인이 `ok` 가 아니면 같은 UAK 로 OAuth 토큰을 받는 `logncrash`, `ncs` 는 `uak-failed` 로 건너뛴다. 같은 실패를 반복해서 기다리지 않으려는 것이다.
 - 해석한 profile 에 자격증명 블록이 하나도 없으면 `ready` 는 `false` 다.
 - 보고서를 냈으면 자격증명이 없거나 연결이 실패해도 종료 코드는 0이다. 알 수 없는 옵션 같은 입력 오류만 기존 종료 코드 규칙을 따른다.

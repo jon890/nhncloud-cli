@@ -8,7 +8,7 @@
 [NHN Cloud](https://www.nhncloud.com) 를 터미널과 AI 에이전트에서 쓸 수 있게 해 주는 비공식 CLI 예요.
 NHN 이 만든 공식 제품이 아니에요.
 
-인스턴스, 네트워크, 로드밸런서, Kubernetes, 컨테이너 레지스트리와 컨테이너 서비스, 로그 검색, 배포, API Gateway, 키 관리를 명령 한 줄로 다루고, 결과를 `--json` 으로 내보내요.
+인스턴스, 네트워크, 로드밸런서, Kubernetes, 컨테이너 레지스트리와 컨테이너 서비스, 로그 검색, 배포, API Gateway, 키 관리, CloudTrail 이벤트 조회를 명령 한 줄로 다루고, 결과를 `--json` 으로 내보내요.
 Claude Code 나 Codex 에 스킬로 설치하면 "인스턴스 목록 보여줘" 같은 말을 그대로 알아듣고 처리해요.
 
 ```bash
@@ -128,6 +128,7 @@ CLI 를 새 버전으로 올린 뒤에는 `nhncloud skills update` 를 한 번 �
 | RDS for MySQL | `nhncloud rds-mysql` | [RDS for MySQL](skills/nhncloud-cli/references/rds-mysql.md) |
 | DNS Plus | `nhncloud dnsplus` | [DNS Plus](skills/nhncloud-cli/references/dnsplus.md) |
 | Pipeline | `nhncloud pipeline` | [Pipeline](skills/nhncloud-cli/references/pipeline.md) |
+| CloudTrail | `nhncloud cloudtrail` | [CloudTrail](skills/nhncloud-cli/references/cloudtrail.md) |
 | 설정과 진단 | `nhncloud configure`, `nhncloud doctor`, `nhncloud skills` | [공통](skills/nhncloud-cli/references/common.md) |
 
 Load Balancer TLS 인증서는 공용망과 공공망 모두 key-manager 에 저장해요.
@@ -202,6 +203,7 @@ nhncloud dnsplus recordset create --zone example.com --name www.example.com --ty
 nhncloud dnsplus recordset create --zone example.com --name www.example.com --type A --value 192.0.2.10 --yes       # 같은 이름이 없을 때만 생성
 nhncloud pipeline execute <pipeline-name> --dry-run          # Pipeline 수동 실행 전에 보낼 요청 미리보기
 nhncloud pipeline execute <pipeline-name> --yes              # Pipeline 수동 실행
+nhncloud cloudtrail search --from 1d --to now                 # 최근 하루의 CloudTrail 이벤트 (누가 언제 바꿨는지)
 ```
 
 삭제처럼 되돌리기 어려운 일부 명령은 `--yes` 를 붙여야 실행돼요. 비대화형 환경에서 `--yes` 가 없으면 API 를 호출하기 전에 끝나요. `dnsplus recordset create`·`delete` 와 `privatedns` 의 zone·record 생성·수정·삭제, `pipeline execute` 는 `--yes` 나 `--dry-run` 이 없으면 API 를 호출하기 전에 끝나요. `rds-mysql` 쓰기 명령과 `skm secret patch` 는 `--yes` 가 없으면 바뀔 내용만 보여 주는 미리보기로 끝나요.
