@@ -49,8 +49,8 @@ export class CloudTrailClient {
     this.url = `${endpointFor("cloudtrail", environment)}/cloud-trail/v2.0/appkeys/${encodeURIComponent(appKey)}/events/search`;
   }
 
-  /** 서버 메시지와 원인 메시지에 섞인 요청 URL, 앱키, UAK 를 가린다. */
-  private redact(message: string): string {
+  /** 이 요청에 쓴 앱키와 UAK 를 가린다. */
+  private maskSecrets(text: string): string {
     const secrets: Array<[string, string]> = [
       [this.appKey, "<appkey>"],
       [encodeURIComponent(this.appKey), "<appkey>"],
@@ -58,9 +58,27 @@ export class CloudTrailClient {
       [this.uakId, "<uak-id>"],
     ];
     return secrets.reduce(
-      (text, [secret, label]) => (secret === "" ? text : text.split(secret).join(label)),
-      message.replace(/https?:\/\/\S*\/appkeys\/\S*/g, "<url>"),
+      (masked, [secret, label]) => (secret === "" ? masked : masked.split(secret).join(label)),
+      text,
     );
+  }
+
+  /** 서버 메시지와 원인 메시지에 섞인 요청 URL, 앱키, UAK 를 가린다. */
+  private redact(message: string): string {
+    return this.maskSecrets(message.replace(/https?:\/\/\S*\/appkeys\/\S*/g, "<url>"));
+  }
+
+  /**
+   * 응답의 구조는 그대로 두고 문자열 값에서 이 요청에 쓴 앱키와 UAK 만 가린다.
+   * 이벤트의 appKey, request, response 에 같은 값이 들어 있을 수 있다.
+   */
+  private maskResponse<T>(value: T): T {
+    if (typeof value === "string") return this.maskSecrets(value) as T;
+    if (Array.isArray(value)) return value.map((item) => this.maskResponse(item)) as T;
+    if (isRecord(value)) {
+      return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, this.maskResponse(item)])) as T;
+    }
+    return value;
   }
 
   private envelopeError(header: Record<string, unknown>, request: CloudTrailSearchRequest): NhnCloudCliError {
@@ -97,6 +115,7 @@ export class CloudTrailClient {
    * 이벤트를 조회한다.
    * POST /cloud-trail/v2.0/appkeys/{appKey}/events/search
    * 응답: { header, page: { content: [...] } } — HTTP 상태는 200 이고 성공 여부는 header 로 판정한다.
+   * 돌려주는 응답에서는 이 요청에 쓴 앱키와 UAK 를 가린다.
    */
   async searchEvents(request: CloudTrailSearchRequest): Promise<CloudTrailSearchResponse> {
     let response: unknown;
@@ -124,6 +143,6 @@ export class CloudTrailClient {
         EXIT_API_ERROR,
       );
     }
-    return response;
+    return this.maskResponse(response);
   }
 }

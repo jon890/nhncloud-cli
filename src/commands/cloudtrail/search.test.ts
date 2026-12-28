@@ -164,6 +164,15 @@ describe("cloudtrail search", () => {
     expect(JSON.parse(stdout())).toEqual(body);
   });
 
+  it("--json 은 이벤트에 든 설정 앱키를 가린다", async () => {
+    respond(response([{ ...event, appKey: APPKEY }]));
+
+    await run(...RANGE, "--json");
+
+    expect(stdout()).not.toContain(APPKEY);
+    expect(JSON.parse(stdout())).toEqual(response([{ ...event, appKey: "<appkey>" }]));
+  });
+
   it("--quiet 은 이벤트 ID 만 한 줄씩 낸다", async () => {
     respond(response([event, event]));
 

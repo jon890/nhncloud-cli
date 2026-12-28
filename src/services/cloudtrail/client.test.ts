@@ -98,6 +98,37 @@ describe("CloudTrail 이벤트 조회 요청", () => {
 
     await expect(new CloudTrailClient(UAK_ID, UAK_SECRET, APPKEY).searchEvents(request)).resolves.toEqual(success);
   });
+
+  it("성공 응답에 든 요청 앱키와 UAK 만 가리고 구조와 다른 값은 그대로 둔다", async () => {
+    const event = {
+      eventId: "event_id.sample",
+      appKey: APPKEY,
+      request: JSON.stringify({ url: `/appkeys/${APPKEY}/keys`, id: UAK_ID }),
+      response: `secret=${UAK_SECRET}`,
+      productId: null,
+      eventTarget: { targetMembers: [{ name: "홍길동", userCode: 7 }] },
+    };
+    const other = { eventId: "event_id.other", appKey: "other-appkey", request: "https://example.com/appkeys/other-appkey" };
+    respond({ ...success, page: { ...success.page, content: [event, other] } });
+
+    const result = await new CloudTrailClient(UAK_ID, UAK_SECRET, APPKEY).searchEvents(request);
+
+    expect(result).toEqual({
+      ...success,
+      page: {
+        ...success.page,
+        content: [
+          {
+            ...event,
+            appKey: "<appkey>",
+            request: JSON.stringify({ url: "/appkeys/<appkey>/keys", id: "<uak-id>" }),
+            response: "secret=<uak-secret>",
+          },
+          other,
+        ],
+      },
+    });
+  });
 });
 
 describe("CloudTrail 응답 형태", () => {

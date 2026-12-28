@@ -38,7 +38,8 @@ nhncloud cloudtrail search --from 7d --to now --member user@example.com --limit 
 ## 출력
 
 - 기본 표의 칸은 시각(KST), 이벤트 ID, 요청자 이름, 요청자 IP, 대상이다. 대상은 대상 회원의 이름이고, 값이 없으면 `-`다. 대상이 회원이 아닌 이벤트는 `--json`에서 확인한다.
-- `--json`은 응답 전체를 낸다. 이벤트는 `.page.content[]`다.
+- `--json`은 응답 전체를 낸다. 이벤트는 `.page.content[]`다. 조회에 쓴 앱키와 UAK가 응답에 들어 있으면 그 값만 `<appkey>`처럼 가린다.
+  이벤트의 `appKey`, `request`, `response`에는 다른 서비스의 앱키나 요청 내용이 들어 있을 수 있으므로 원문을 공유하기 전에 확인한다.
 - `--quiet`는 이벤트 ID(`eventId`)를 한 줄에 하나씩 낸다. 이벤트마다 고유한 값이 아니므로 같은 ID가 여러 번 나올 수 있다.
 
 ```bash
@@ -54,6 +55,6 @@ nhncloud cloudtrail search --from 1d --to now --json | jq '.page.content[]'
 | HTTP 401, 403 | 1 | `CloudTrail:EventLog.List` 권한을 확인한다 |
 | API가 실패를 알림 | 1 | 메시지와 `resultCode`를 본다. `40001`은 앱키 오류다 |
 
-`--event-id` 없이 조회가 실패하면 `--event-id`를 넣어 다시 실행한다. API 문서에서는 필수 값이며, 없이 조회되는지는 확인하지 못했다.
+앱키 오류(`40001`)나 HTTP 401, 403이 아닌데 `--event-id` 없이 조회가 실패하면 `--event-id`를 넣어 다시 실행한다. API 문서에서는 필수 값이며, 없이 조회되는지는 확인하지 못했다.
 `--member`에 이메일을 준 조회가 결과를 내지 않으면, API에 보내는 회원 유형 값이 확인되지 않았다는 점을 고려한다.
 응답 형태도 정상 앱키로 확인하지 못했으므로, 표의 칸이 모두 `-`이면 `--json`으로 원문을 확인한다.
