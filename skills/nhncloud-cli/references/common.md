@@ -109,6 +109,7 @@ nhncloud configure \
   --rds-mysql-appkey <appkey> \
   --dnsplus-appkey <appkey> \
   --pipeline-appkey <appkey> \
+  --cloudtrail-appkey <appkey> \
   --no-verify
 ```
 
@@ -166,7 +167,11 @@ nhncloud doctor --json | jq -e '.ready'   # 준비되지 않았으면 jq 가 1 �
 | `config` | `config.json` 진단. 아래 표 |
 | `profile` | `{ "name": string \| null, "exists": boolean }`. `name`은 profile 해석 순서로 정한 대상이며, `config.json` 이 JSON 이 아니라 해석하지 못하면 `null` |
 | `connection` | 연결 확인 결과. 아래 표 |
+| `services` | `{ "cloudtrail": { "appkey", "connectionCheck" } }`. 아래 설명 |
 | `skills` | `{ "agents": { "claude": ..., "codex": ... } }`. 에이전트별 공개 스킬 상태 |
+
+`services.cloudtrail.appkey`는 `configured`, `not-configured`, `profile-unavailable` 중 하나다. `not-configured`면 `nhncloud configure --profile <name> --cloudtrail-appkey <key>`로 설정한다.
+`connectionCheck`는 항상 `unsupported`다. `--check-connection`을 줘도 CloudTrail 연결은 확인하지 않고, 이 상태는 `ready`에 반영하지 않는다.
 
 `credentials`와 `config`:
 

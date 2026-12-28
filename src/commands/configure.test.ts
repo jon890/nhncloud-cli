@@ -439,6 +439,32 @@ describe("configure logncrash Search v3", () => {
     expect(setServiceCredential).not.toHaveBeenCalled();
   });
 
+  it("--cloudtrail-appkey 는 연결 테스트 없이 trim 한 값을 cloudtrail 블록에만 저장한다", async () => {
+    await programWithConfigure().parseAsync([
+      "node", "nhncloud", "configure", "--profile", "profile-cloudtrail",
+      "--cloudtrail-appkey", " cloudtrail-appkey ",
+    ]);
+
+    expect(vi.mocked(setServiceCredential).mock.calls).toEqual([
+      ["profile-cloudtrail", "cloudtrail", { appkey: "cloudtrail-appkey" }],
+    ]);
+    expect(setUserAccessKey).not.toHaveBeenCalled();
+    expect(setIaasCredential).not.toHaveBeenCalled();
+    for (const verify of [verifyUserAccessKey, verifyLogncrash, verifyIaas, verifyNcr, verifyNcs, verifyDnsplus]) {
+      expect(verify).not.toHaveBeenCalled();
+    }
+  });
+
+  it("--cloudtrail-appkey 공백 값은 저장 전에 EXIT_PARAM_ERROR 로 거부한다", async () => {
+    await expect(
+      programWithConfigure().parseAsync([
+        "node", "nhncloud", "configure", "--profile", "profile-cloudtrail", "--cloudtrail-appkey", "  ",
+      ]),
+    ).rejects.toMatchObject({ exitCode: EXIT_PARAM_ERROR });
+
+    expect(setServiceCredential).not.toHaveBeenCalled();
+  });
+
   it("--pipeline-appkey 는 연결 테스트 없이 trim 한 값을 저장한다", async () => {
     await programWithConfigure().parseAsync([
       "node",

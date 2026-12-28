@@ -22,6 +22,7 @@ export type CloudEnvironment = "real" | "gov";
  * - rds-mysql: appkey 만(X-TC-APP-KEY 헤더. 프로젝트 통합 appkey 도 된다). DB 사용자 비밀번호는 저장하지 않는다.
  * - dnsplus: appkey 만(요청 경로). UAK 와 region 은 쓰지 않는다(ADR-049).
  * - pipeline: appkey 만(X-NHN-APPKEY 헤더).
+ * - cloudtrail: appkey 만(요청 경로). 인증은 공통 UAK 정적 헤더다(docs/features/cloudtrail/design.md).
  *
  * rds-mysql 과 pipeline 의 region 은 저장하지 않고 명령의 --region 으로 받는다.
  */

@@ -22,8 +22,15 @@ export function printTable(headers: string[], rows: string[][]): void {
   process.stdout.write(table.toString() + "\n");
 }
 
+/**
+ * JSON.stringify 는 DEL 과 C1 제어 문자(U+007F~U+009F)를 그대로 두므로 `\u` 표기로 바꾼다.
+ * 파싱한 값은 바뀌지 않는다.
+ */
 export function printJson(data: unknown): void {
-  process.stdout.write(JSON.stringify(data, null, 2) + "\n");
+  const json = `${JSON.stringify(data, null, 2)}\n`;
+  process.stdout.write(
+    json.replace(/[\x7F-\x9F]/g, (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`),
+  );
 }
 
 export function printQuiet(ids: string[]): void {

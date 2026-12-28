@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EXIT_PARAM_ERROR } from "./exit-codes.js";
-import { MIN_SPLIT_WINDOW_MS, resolveTime, splitTimeRange, utcToKst } from "./time.js";
+import { MIN_SPLIT_WINDOW_MS, resolveTime, splitTimeRange, toUtcTimestamp, utcToKst } from "./time.js";
 
 describe("splitTimeRange", () => {
   it("인접 창이 같은 경계를 공유하고 마지막 창은 원래 끝에서 끝난다", () => {
@@ -99,4 +99,27 @@ describe("utcToKst", () => {
   it.each(["", "2026-12-20", "not-a-time", "2026-13-01T00:00:00"])("읽을 수 없는 %j 는 빈 문자열이다", (input) => {
     expect(utcToKst(input)).toBe("");
   });
+});
+
+describe("utcToKst 의 콜론 없는 시간대", () => {
+  it("CloudTrail 의 +0000 표기를 UTC 로 읽는다", () => {
+    expect(utcToKst("2019-11-01T10:31:49.348+0000")).toBe("2019-11-01 19:31:49");
+  });
+
+  it("콜론 없는 다른 오프셋도 적용한다", () => {
+    expect(utcToKst("2019-11-01T10:31:49+0900")).toBe("2019-11-01 10:31:49");
+  });
+});
+
+describe("toUtcTimestamp", () => {
+  it("오프셋 시각을 밀리초까지 있는 UTC 로 바꾼다", () => {
+    expect(toUtcTimestamp("2019-09-01T11:00:00+09:00")).toBe("2019-09-01T02:00:00.000Z");
+  });
+
+  it.each(["2019-02-30T00:00:00Z", "2019-13-01T00:00:00Z", "2019-09-01T25:00:00Z"])(
+    "없는 날짜나 시각 %s 은 다른 날로 넘기지 않고 거절한다",
+    (value) => {
+      expect(() => toUtcTimestamp(value)).toThrow(expect.objectContaining({ exitCode: EXIT_PARAM_ERROR }));
+    },
+  );
 });

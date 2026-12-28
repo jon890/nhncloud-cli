@@ -38,8 +38,9 @@ UAK 는 OAuth 토큰 발급으로, Log & Crash 는 최소 검색으로 확인한
 대화형 `configure` 의 UAK 재사용 후보도 같은 망의 profile 로 한정한다.
 IaaS 검증은 저장할 region 이 그 망의 IaaS region 이 아니면 요청 전에 거부한다.
 
-한계가 둘 있다.
+한계가 있다.
 NCR 과 NCS 는 region 입력이 없어 `kr1` 로 확인하고(공공망 문서도 두 서비스의 `kr1` 주소를 둔다), Pipeline 은 부작용 없는 조회 API 가 없어 저장만 한다.
+CloudTrail 도 저장만 한다. 정상 응답을 실호출로 확인하지 못해 연결 판정의 기준이 없다([CloudTrail 설계](../cloudtrail/design.md#설정과-진단)).
 
 ## 설정 오류
 

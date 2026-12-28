@@ -97,6 +97,7 @@ import { eventCommand as rdsMysqlEventCommand, eventSubscriptionCommand as rdsMy
 import { zoneCommand as dnsplusZoneCommand } from "./commands/dnsplus/zone.js";
 import { recordsetCommand as dnsplusRecordsetCommand } from "./commands/dnsplus/recordset.js";
 import { executeCommand as pipelineExecuteCommand } from "./commands/pipeline/execute.js";
+import { searchCommand as cloudTrailSearchCommand } from "./commands/cloudtrail/search.js";
 import { listCommand as loadBalancerListCommand } from "./commands/loadbalancer/list.js";
 import { getCommand as loadBalancerGetCommand } from "./commands/loadbalancer/get.js";
 import { ipaclCommand as loadBalancerIpAclCommand } from "./commands/loadbalancer/ipacl.js";
@@ -476,6 +477,13 @@ const pipelineCommand = new Command("pipeline")
 pipelineCommand.addCommand(pipelineExecuteCommand);
 
 program.addCommand(pipelineCommand);
+
+// CloudTrail 커맨드 그룹
+const cloudTrailCommand = new Command("cloudtrail")
+  .description("CloudTrail 이벤트 조회");
+cloudTrailCommand.addCommand(cloudTrailSearchCommand);
+
+program.addCommand(cloudTrailCommand);
 program.addCommand(skillsCommand);
 program.addCommand(doctorCommand);
 program.addCommand(createCommandsCommand(program));

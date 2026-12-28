@@ -31,6 +31,7 @@
 | Secure Key Manager | UAK id 와 secret, SKM appkey, 키 저장소 IPv4·MAC 인증 |
 | RDS for MySQL | UAK id 와 secret(UAK 토큰으로 교환), RDS for MySQL appkey |
 | DNS Plus | DNS Plus appkey (UAK 불필요) |
+| CloudTrail | UAK id 와 secret, CloudTrail appkey. HTTP 401·403 도 [종료 코드 1](cloudtrail.md#실패할-때)이다 |
 
 ## Exit code
 

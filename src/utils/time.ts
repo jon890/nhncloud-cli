@@ -80,17 +80,33 @@ export function resolveTime(input: string): string {
   );
 }
 
+/**
+ * `resolveTime` 결과를 UTC `YYYY-MM-DDTHH:mm:ss.sssZ` 로 바꾼다.
+ * `resolveTime` 은 모양만 검사하므로, 없는 날짜(2월 30일)는 다른 날로 넘기지 않고 여기서 거절한다.
+ */
+export function toUtcTimestamp(iso: string): string {
+  const [year, month, day] = iso.slice(0, 10).split("-").map(Number);
+  const calendar = new Date(Date.UTC(year, month - 1, day));
+  const timestampMs = Date.parse(iso);
+  if (Number.isNaN(timestampMs) || calendar.getUTCMonth() !== month - 1 || calendar.getUTCDate() !== day) {
+    throw new NhnCloudCliError(`시간 형식 오류: "${iso}" — 없는 날짜나 시각입니다.`, EXIT_PARAM_ERROR);
+  }
+  return new Date(timestampMs).toISOString();
+}
+
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
 
 /**
  * UTC 시각 문자열을 KST `YYYY-MM-DD HH:mm:ss` 로 바꾼다.
  * 시간대 표기가 없으면 로컬 시각이 아니라 UTC 로 읽는다(OpenStack Nova 응답).
+ * 콜론 없는 시간대(`+0000`)도 읽는다(CloudTrail 응답).
  * 읽을 수 없으면 빈 문자열이다.
  */
 export function utcToKst(value: string): string {
-  const match = value.match(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d+)?(Z|[+-]\d{2}:\d{2})?$/);
+  const match = value.match(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})?$/);
   if (!match) return "";
-  const timestampMs = Date.parse(`${match[1]}${match[2] ?? "Z"}`);
+  const offset = (match[2] ?? "Z").replace(/^([+-]\d{2})(\d{2})$/, "$1:$2");
+  const timestampMs = Date.parse(`${match[1]}${offset}`);
   if (Number.isNaN(timestampMs)) return "";
   return new Date(timestampMs + KST_OFFSET_MS).toISOString().slice(0, 19).replace("T", " ");
 }

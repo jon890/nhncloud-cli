@@ -41,6 +41,7 @@ flowchart TD
 | UAK Basic Auth | NCR Harbor. registry 응답에서 검증한 host 로만 보낸다. |
 | 요청 경로의 appkey | DNS Plus. 헤더와 토큰이 없고, 오류 메시지의 appkey 는 가린다. |
 | OAuth 토큰과 appkey 헤더 | Pipeline. 실행은 재시도하지 않는다. |
+| 공통 UAK 정적 헤더와 요청 경로의 appkey | CloudTrail. 오류 메시지의 appkey 는 가린다. |
 | 요청 본문의 appkey | Log & Crash 로그 전송 |
 
 - Load Balancer 인증서의 key-manager 주소는 캐시하지 않고 region 과 망으로 만든다.
@@ -99,6 +100,7 @@ nhncloud instance create --help
 | RDS for MySQL | [RDS for MySQL](features/rds-mysql/design.md) | [rds-mysql](../skills/nhncloud-cli/references/rds-mysql.md) |
 | DNS Plus | [DNS Plus](features/dnsplus/design.md) | [dnsplus](../skills/nhncloud-cli/references/dnsplus.md) |
 | Pipeline | [Pipeline 수동 실행](features/pipeline-execute/design.md) | [pipeline](../skills/nhncloud-cli/references/pipeline.md) |
+| CloudTrail | [CloudTrail](features/cloudtrail/design.md) | [cloudtrail](../skills/nhncloud-cli/references/cloudtrail.md) |
 
 ## 공통 상태와 실패 처리
 

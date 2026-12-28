@@ -1,4 +1,4 @@
-import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
+import { chmod, mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import chalk from "chalk";
@@ -278,9 +278,21 @@ async function loadCredentialsOrEmpty(): Promise<Credentials> {
 
 /**
  * credentials.json 을 mode 0600 으로 저장한다. 디렉터리가 없으면 자동 생성.
+ * writeFile 의 mode 는 새 파일에만 적용되므로, 이미 있는 파일은 새 비밀값을 쓰기 전에 권한부터 좁힌다.
  */
 async function saveCredentials(creds: Credentials): Promise<void> {
   await mkdir(dirname(CREDENTIALS_PATH), { recursive: true, mode: 0o700 });
+  try {
+    await chmod(CREDENTIALS_PATH, 0o600);
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException).code;
+    if (code !== "ENOENT") {
+      throw new NhnCloudCliError(
+        `자격증명 파일의 권한을 0600 으로 바꾸지 못해 저장하지 않았습니다 (${code ?? "UNKNOWN"}): ${CREDENTIALS_PATH}`,
+        EXIT_CONFIG_ERROR,
+      );
+    }
+  }
   await writeFile(CREDENTIALS_PATH, JSON.stringify(creds, null, 2), {
     encoding: "utf-8",
     mode: 0o600,

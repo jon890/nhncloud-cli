@@ -65,6 +65,12 @@ export type DoctorSkillAgentStatus =
   | (SkillStatus & { recoveryCommand: string | null })
   | { status: "error"; reason: string };
 
+/** 연결을 확인하지 않는 서비스의 appkey 설정 상태다. appkey 값은 담지 않는다. */
+export interface DoctorAppkeyStatus {
+  appkey: "configured" | "not-configured" | "profile-unavailable";
+  connectionCheck: "unsupported";
+}
+
 export interface DoctorReport {
   schemaVersion: 1;
   ready: boolean;
@@ -72,6 +78,7 @@ export interface DoctorReport {
   config: ConfigFileInspection;
   profile: { name: string | null; exists: boolean };
   connection: DoctorConnection;
+  services: { cloudtrail: DoctorAppkeyStatus };
   skills: { agents: Record<SkillAgent, DoctorSkillAgentStatus> };
 }
 
@@ -92,6 +99,7 @@ export interface DoctorDependencies {
   resolveProfile: (cliProfile?: string) => Promise<string>;
   createSkillContext: () => SkillManagerContext;
   inspectSkill: (context: SkillManagerContext, agent: SkillAgent) => Promise<SkillStatus>;
+  getOptionalServiceCredential: (service: string, profileName: string) => Promise<ServiceCredential | undefined>;
   connection: DoctorConnectionDependencies;
 }
 
@@ -101,6 +109,7 @@ const defaultDependencies: DoctorDependencies = {
   resolveProfile: resolveProfileName,
   createSkillContext: createSkillManagerContext,
   inspectSkill: inspectAgentSkill,
+  getOptionalServiceCredential,
   connection: {
     getUserAccessKey,
     getIaasCredential,
@@ -259,6 +268,27 @@ async function checkConnection(
   return { userAccessKey, iaas: iaasResult, logncrash, ncr, ncs };
 }
 
+/** 로컬 자격증명 파일만 읽어 CloudTrail appkey 설정 여부를 본다. */
+async function inspectCloudTrail(
+  profileName: string | null,
+  profileSummary: CredentialsFileInspection["profiles"][number] | undefined,
+  dependencies: DoctorDependencies,
+): Promise<DoctorAppkeyStatus> {
+  const status = (appkey: DoctorAppkeyStatus["appkey"]): DoctorAppkeyStatus => ({
+    appkey,
+    connectionCheck: "unsupported",
+  });
+  if (profileName === null || profileSummary === undefined || profileSummary.environment === "invalid") {
+    return status("profile-unavailable");
+  }
+  try {
+    const credential = await dependencies.getOptionalServiceCredential("cloudtrail", profileName);
+    return status(credential?.appkey ? "configured" : "not-configured");
+  } catch {
+    return status("profile-unavailable");
+  }
+}
+
 export async function buildDoctorReport(
   options: { profile?: string; checkConnection?: boolean },
   dependencies: DoctorDependencies,
@@ -277,6 +307,7 @@ export async function buildDoctorReport(
         targets: await checkConnection(profileName, credentials, profileSummary, dependencies.connection),
       }
     : { checked: false };
+  const cloudtrail = await inspectCloudTrail(profileName, profileSummary, dependencies);
   const claude = await inspectAgentSkillForDoctor(dependencies, "claude");
   const codex = await inspectAgentSkillForDoctor(dependencies, "codex");
 
@@ -293,6 +324,7 @@ export async function buildDoctorReport(
     config,
     profile: { name: profileName, exists: profileSummary !== undefined },
     connection,
+    services: { cloudtrail },
     skills: { agents: { claude, codex } },
   };
 }
@@ -416,12 +448,30 @@ function printConnectionSection(connection: DoctorConnection): void {
   }
 }
 
+function printCloudTrailSection(report: DoctorReport): void {
+  line(chalk.bold("\nCloudTrail"));
+  switch (report.services.cloudtrail.appkey) {
+    case "configured":
+      line(`  ${chalk.green("✓ appkey 설정됨")} — 연결 확인은 지원하지 않음`);
+      break;
+    case "not-configured": {
+      const name = sanitizeForTerminal(report.profile.name ?? "");
+      line(`  ${chalk.gray(`appkey 미설정 — nhncloud configure --profile ${name} --cloudtrail-appkey <key>`)}`);
+      break;
+    }
+    case "profile-unavailable":
+      line(`  ${chalk.gray("확인하지 않음 — 대상 profile 을 읽을 수 없음")}`);
+      break;
+  }
+}
+
 function printText(report: DoctorReport): void {
   line(chalk.bold("\n🔍 nhncloud-cli 진단\n"));
   printCredentialsSection(report.credentials);
   printConfigSection(report.config);
   printProfileSection(report.profile);
   printConnectionSection(report.connection);
+  printCloudTrailSection(report);
   printSkillSection(report.skills.agents);
 
   line();

@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { chmod, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { EXIT_CONFIG_ERROR } from "../utils/exit-codes.js";
@@ -187,6 +187,19 @@ describe("자격증명 머지 저장", () => {
     expect(JSON.parse(await readCredentialsRaw())).toEqual({
       version: 1,
       profiles: { default: { pipeline: { appkey: "<appkey>" } } },
+    });
+  });
+
+  it.skipIf(process.platform === "win32")("다른 사용자가 읽을 수 있던 파일도 저장하면 권한이 0600 이 되고 기존 값은 남는다", async () => {
+    await writeCredentials({ version: 1, profiles: { default: { userAccessKey: uak } } });
+    await chmod(credentialsPath, 0o644);
+
+    await credentials.setServiceCredential("default", "cloudtrail", { appkey: "<appkey>" });
+
+    expect((await stat(credentialsPath)).mode & 0o777).toBe(0o600);
+    expect(JSON.parse(await readCredentialsRaw())).toEqual({
+      version: 1,
+      profiles: { default: { userAccessKey: uak, cloudtrail: { appkey: "<appkey>" } } },
     });
   });
 
