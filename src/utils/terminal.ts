@@ -1,6 +1,6 @@
-/** 외부 문자열의 ANSI escape와 제어 문자를 터미널 출력 전에 치환한다. */
+/** 외부 문자열의 ANSI escape와 제어 문자(C0, DEL, C1)를 터미널 출력 전에 치환한다. */
 export function sanitizeForTerminal(value: string): string {
-  return value.replace(/[\x00-\x1F\x7F]/g, "?");
+  return value.replace(/[\x00-\x1F\x7F-\x9F]/g, "?");
 }
 
 /**
@@ -9,5 +9,5 @@ export function sanitizeForTerminal(value: string): string {
  * 개행까지 지우면 안내가 한 줄로 뭉개진다.
  */
 export function sanitizeMultilineForTerminal(value: string): string {
-  return value.replace(/[\x00-\x09\x0B-\x1F\x7F]/g, "?");
+  return value.replace(/[\x00-\x09\x0B-\x1F\x7F-\x9F]/g, "?");
 }
