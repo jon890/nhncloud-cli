@@ -37,6 +37,8 @@ import { deleteCommand as volumeDeleteCommand } from "./commands/volume/delete.j
 import { listCommand as networkListCommand } from "./commands/network/list.js";
 import { subnetCommand } from "./commands/network/subnet.js";
 import { securityGroupCommand } from "./commands/network/security-group.js";
+import { natGatewayCommand } from "./commands/network/nat-gateway.js";
+import { routingTableCommand } from "./commands/network/routing-table.js";
 import { listCommand as fipListCommand } from "./commands/floatingip/list.js";
 import { createCommand as fipCreateCommand } from "./commands/floatingip/create.js";
 import { deleteCommand as fipDeleteCommand } from "./commands/floatingip/delete.js";
@@ -149,6 +151,8 @@ Agent workflow:
   2. nhncloud network subnet list --json
   3. nhncloud network security-group list --json
   4. nhncloud network security-group ports <group> --json
+  5. nhncloud network nat-gateway list --json
+  6. nhncloud network routing-table list --json
 `;
 
 const volumeAgentWorkflow = `
@@ -162,6 +166,7 @@ const floatingIpAgentWorkflow = `
 Agent workflow:
   1. nhncloud floatingip list --json
   2. nhncloud floatingip create --json
+  3. 반납 전에는 floatingip list 의 attached_to 와 network nat-gateway list 를 확인한다.
 `;
 
 const loadbalancerAgentWorkflow = `
@@ -321,11 +326,13 @@ program.addCommand(instanceCommand);
 
 // network 커맨드 그룹
 const networkCommand = new Command("network")
-  .description("VPC·서브넷 조회와 보안그룹 관리")
+  .description("VPC·서브넷·NAT Gateway·라우팅 테이블 조회와 보안그룹 관리")
   .addHelpText("after", networkAgentWorkflow);
 networkCommand.addCommand(networkListCommand);
 networkCommand.addCommand(subnetCommand);
 networkCommand.addCommand(securityGroupCommand);
+networkCommand.addCommand(natGatewayCommand);
+networkCommand.addCommand(routingTableCommand);
 
 program.addCommand(networkCommand);
 

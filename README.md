@@ -113,7 +113,7 @@ CLI 를 새 버전으로 올린 뒤에는 `nhncloud skills update` 를 한 번 �
 | 영역 | 대표 명령 | 가이드 |
 | --- | --- | --- |
 | Compute 인스턴스 | `nhncloud instance` | [IaaS](skills/nhncloud-cli/references/iaas.md) |
-| 네트워크, 보안그룹 | `nhncloud network` | [IaaS](skills/nhncloud-cli/references/iaas.md) |
+| 네트워크, NAT Gateway, 라우팅 테이블, 보안그룹 | `nhncloud network` | [IaaS](skills/nhncloud-cli/references/iaas.md) |
 | Block Storage | `nhncloud volume` | [IaaS](skills/nhncloud-cli/references/iaas.md) |
 | Floating IP | `nhncloud floatingip` | [IaaS](skills/nhncloud-cli/references/iaas.md) |
 | Load Balancer, 리스너, 풀, L7, 인증서, IP ACL | `nhncloud loadbalancer` | [Load Balancer](skills/nhncloud-cli/references/loadbalancer.md) |
@@ -145,6 +145,10 @@ nhncloud commands --json | jq '.commands[] | select(.path=="nks cluster list")'
 
 터미널에서 바로 써도 돼요.
 
+`floatingip list` 의 `attached_to` 칸은 공인 IP 가 붙은 곳이에요. `instance`, `load-balancer`, `nat-gateway`, 연결되지 않았으면 `-` 이고, 그 밖의 자원은 원래 값을 그대로 보여요.
+`unknown` 은 연결돼 있는데 종류를 알 수 없다는 뜻이라 비어 있는 IP 가 아니에요.
+공인 IP 를 반납하기 전에는 `attached_to` 가 `-` 인지 보고, `nhncloud network nat-gateway list` 의 `floating_ip` 에 그 주소가 없는지도 확인해 주세요.
+
 `instance actions` 는 `<instance-id>` 와 `--name` 가운데 하나만 받고, `--region` 과 `--profile` 도 쓸 수 있어요.
 칸은 `action`, `start_time`(UTC), `KST`, `request_id`, `user_id` 예요. `--json` 은 응답 배열을 그대로, `--quiet` 는 `request_id` 만 내요.
 NKS 가 한 작업은 `user_id` 가 요청한 사람이 아니라 대신 실행한 계정일 수 있어요.
@@ -156,10 +160,12 @@ nhncloud instance get <instance-id>                           # 인스턴스 상
 nhncloud instance actions <instance-id>                       # 작업 이력 (reboot, resize, stop 등). --name <이름> 도 가능
 nhncloud network list                                         # VPC 목록
 nhncloud network security-group list                          # 보안그룹 목록
+nhncloud network nat-gateway list                             # NAT Gateway 목록. get <id> 로 상세
+nhncloud network routing-table list                           # 라우팅 테이블 목록. get <id> 로 경로와 게이트웨이
 nhncloud instance security-group add <instance-id> <group> --yes  # 인스턴스에 보안그룹 연결
 nhncloud volume list                                          # 블록 스토리지 볼륨
 nhncloud volume delete <volume-id> --dry-run                  # 볼륨 삭제 미리보기 (attach·detach 도 있음)
-nhncloud floatingip list                                      # Floating IP
+nhncloud floatingip list                                      # Floating IP 와 연결된 자원의 종류 (attached_to)
 nhncloud loadbalancer list                                    # 로드밸런서
 nhncloud loadbalancer listener list --loadbalancer <lb>       # 로드밸런서 리스너
 nhncloud loadbalancer certificate upload --name <name> --certificate-file cert.pem --private-key-file key.pem --dry-run  # TLS 인증서 업로드 미리보기

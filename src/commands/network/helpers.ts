@@ -71,7 +71,15 @@ export function formatRuleRemote(rule: SecurityGroupRule): string {
   return "any";
 }
 
-/** 보안그룹 조회 명령이 공유하는 `--region`·`--profile` 옵션을 붙인다. */
+/** 공인 IP 가 붙은 포트의 `device_owner` 를 자원 종류로 바꾼다. 모르는 값은 원문이다. */
+export function formatAttachedTo(deviceOwner: string): string {
+  if (deviceOwner.startsWith("compute:")) return "instance";
+  if (deviceOwner === "neutron:LOADBALANCERV2") return "load-balancer";
+  if (deviceOwner === "goblin:natgateway") return "nat-gateway";
+  return deviceOwner;
+}
+
+/** network 하위 명령이 공유하는 `--region`·`--profile` 옵션을 붙인다. */
 export function withOptions(command: Command): Command {
   return command
     .option("--region <region>", "region override (기본: iaas 자격증명의 region)")

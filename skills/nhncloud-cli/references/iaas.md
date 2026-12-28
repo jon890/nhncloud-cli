@@ -113,6 +113,10 @@ nhncloud network security-group rule list <group> --json
 nhncloud network security-group rule get <rule-id> --json
 nhncloud network security-group ports <group> --json
 nhncloud network security-group ports <group> --quiet   # 연결된 인스턴스 UUID
+nhncloud network nat-gateway list --json
+nhncloud network nat-gateway get <id> --json
+nhncloud network routing-table list --json
+nhncloud network routing-table get <id> --json
 ```
 
 `instance create --network <uuid>`에는 `network list`의 VPC id를 사용한다.
@@ -124,6 +128,21 @@ subnet id가 아니다.
 공유 그룹의 규칙을 바꾸면 그 그룹을 쓰는 모든 포트에 영향을 주므로 먼저 `ports`로 연결 대상을 확인한다.
 `ports`의 `instance_name`은 Compute 인스턴스 목록에서 얻는다.
 인스턴스 조회가 실패하면 이름 칸은 비어 있고 stderr에 경고가 남는다.
+
+### NAT Gateway 와 라우팅 테이블
+
+조회만 한다. 생성, 수정, 삭제 명령은 없다.
+
+- `nat-gateway list`의 칸은 `id`, `name`, `status`, `floating_ip`, `fixed_ip`, `vpc_id`다.
+  `get`은 `subnet_id`, `port_id`, `floatingips_id`, `create_time`(UTC), `description`도 보인다.
+- `routing-table list`의 칸은 `id`, `name`, `default_table`, `routing_type`, `gateway_name`, `vpcs`, `subnets`다.
+  `routing_type`은 `distributed`(분산형) 또는 `centralized`(중앙 집중형)이고, `gateway_name`은 인터넷 게이트웨이 이름이다.
+- `routing-table get`은 테이블 정보, 경로(`cidr`, `gateway`, `gateway_id`, `description`), 연결된 게이트웨이의 종류와 이름을 보인다.
+  어느 경로가 어느 게이트웨이로 가는지는 API가 알려 주지 않으므로 둘을 짝지어 판단하지 않는다.
+- `routing-table get --json`은 `routingtable`의 필드에 `related_gateways`를 더한 객체다.
+  여기서 `vpcs`와 `subnets`는 ID 배열이고, `list --json`에서는 `{id, name}` 배열이다.
+  게이트웨이 조회만 실패하면 `related_gateways`는 `null`이고 stderr에 경고가 남으며 종료 코드는 0이다.
+- `--quiet`는 ID만 낸다. 없는 ID를 `get` 하면 종료 코드 1이다.
 
 ### 보안그룹 변경
 
@@ -207,6 +226,23 @@ nhncloud floatingip create --json
 nhncloud floatingip create --network <network-uuid> --json
 nhncloud floatingip delete <floatingip-id> --yes
 ```
+
+`floatingip list`의 `attached_to`는 공인 IP가 붙은 자원의 종류다.
+
+| 값 | 뜻 |
+|---|---|
+| `instance` | 인스턴스 |
+| `load-balancer` | 로드밸런서 |
+| `nat-gateway` | NAT Gateway |
+| `-` | 연결되지 않음 |
+| `unknown` | 연결돼 있지만 종류를 알 수 없음. 비어 있는 IP가 아니다 |
+| 그 밖의 값 | 포트의 `device_owner` 원문 |
+
+- `--json`은 각 항목에 `device_owner`를 더한다. 연결되지 않았거나 알 수 없으면 `null`이다.
+  `port_id`가 있는데 `device_owner`가 `null`이면 알 수 없는 것이다.
+- `--quiet`는 ID만 내고 종류를 조회하지 않는다. 반납 대상을 고를 때 쓰지 않는다.
+- 공인 IP를 반납(`floatingip delete`)하기 전에 `floatingip list`의 `attached_to`가 `-`인지와, `network nat-gateway list`의 `floating_ip`에 그 주소가 없는지를 확인한다.
+  두 조회는 같은 `--profile`과 `--region`으로 한다.
 
 `floatingip create --quiet`는 발급된 Floating IP id를 출력한다.
 `floatingip associate`는 instance→port_id 매핑 경로 미확정으로 아직 제공하지 않는다.

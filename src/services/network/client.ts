@@ -4,7 +4,11 @@ import { DEFAULT_TIMEOUT_MS } from "../../api/timeout.js";
 import { NhnCloudCliError } from "../../utils/errors.js";
 import { EXIT_API_ERROR } from "../../utils/exit-codes.js";
 import { toNetworkWriteError } from "./errors.js";
-import type { Vpc, VpcSubnet, FloatingIp, CreateFloatingIpParams, SecurityGroup, SecurityGroupRule, SecurityGroupPort, CreateSecurityGroupRuleParams } from "./types.js";
+import type {
+  Vpc, VpcSubnet, FloatingIp, CreateFloatingIpParams, SecurityGroup, SecurityGroupRule, SecurityGroupPort,
+  CreateSecurityGroupRuleParams, NetworkPort, NatGateway, RoutingTableSummary, RoutingTableDetail,
+  RoutingTableResourceRef, Route, RelatedGateway,
+} from "./types.js";
 
 // ── 응답 타입 가드 ─────────────────────────────────────────────────────────────
 
@@ -123,6 +127,87 @@ function isSecurityGroupPort(val: unknown): val is SecurityGroupPort {
   );
 }
 
+/** 지정한 키가 생략, null, 기대한 타입 가운데 하나인지 본다. */
+function hasOptional(obj: Record<string, unknown>, keys: string[], type: "string" | "number"): boolean {
+  return keys.every((key) => obj[key] === undefined || obj[key] === null || typeof obj[key] === type);
+}
+
+function isNetworkPort(val: unknown): val is NetworkPort {
+  if (typeof val !== "object" || val === null) return false;
+  const obj = val as Record<string, unknown>;
+  return typeof obj["id"] === "string" && hasOptional(obj, ["device_owner"], "string");
+}
+
+function isNatGateway(val: unknown): val is NatGateway {
+  if (typeof val !== "object" || val === null) return false;
+  const obj = val as Record<string, unknown>;
+  return (
+    typeof obj["id"] === "string" &&
+    typeof obj["name"] === "string" &&
+    typeof obj["status"] === "string" &&
+    hasOptional(obj, ["description", "vpc_id", "subnet_id", "port_id", "floatingips_id", "floating_ip",
+      "fixed_ip", "create_time", "tenant_id", "project_id"], "string")
+  );
+}
+
+function isRoutingTableBase(obj: Record<string, unknown>): boolean {
+  return (
+    typeof obj["id"] === "string" &&
+    typeof obj["name"] === "string" &&
+    typeof obj["default_table"] === "boolean" &&
+    typeof obj["distributed"] === "boolean" &&
+    hasOptional(obj, ["state", "gateway_id", "gateway_name", "create_time", "tenant_id"], "string")
+  );
+}
+
+function isRoutingTableResourceRef(val: unknown): val is RoutingTableResourceRef {
+  if (typeof val !== "object" || val === null) return false;
+  const obj = val as Record<string, unknown>;
+  return typeof obj["id"] === "string" && hasOptional(obj, ["name"], "string");
+}
+
+function isRoutingTableSummary(val: unknown): val is RoutingTableSummary {
+  if (typeof val !== "object" || val === null) return false;
+  const obj = val as Record<string, unknown>;
+  return (
+    isRoutingTableBase(obj) &&
+    Array.isArray(obj["vpcs"]) && obj["vpcs"].every(isRoutingTableResourceRef) &&
+    Array.isArray(obj["subnets"]) && obj["subnets"].every(isRoutingTableResourceRef)
+  );
+}
+
+function isRoute(val: unknown): val is Route {
+  if (typeof val !== "object" || val === null) return false;
+  const obj = val as Record<string, unknown>;
+  return (
+    typeof obj["cidr"] === "string" &&
+    typeof obj["gateway"] === "string" &&
+    hasOptional(obj, ["id", "gateway_id", "description", "routingtable_id", "tenant_id"], "string") &&
+    hasOptional(obj, ["mask"], "number")
+  );
+}
+
+function isString(val: unknown): val is string {
+  return typeof val === "string";
+}
+
+function isRoutingTableDetail(val: unknown): val is RoutingTableDetail {
+  if (typeof val !== "object" || val === null) return false;
+  const obj = val as Record<string, unknown>;
+  return (
+    isRoutingTableBase(obj) &&
+    Array.isArray(obj["vpcs"]) && obj["vpcs"].every(isString) &&
+    Array.isArray(obj["subnets"]) && obj["subnets"].every(isString) &&
+    Array.isArray(obj["routes"]) && obj["routes"].every(isRoute)
+  );
+}
+
+function isRelatedGateway(val: unknown): val is RelatedGateway {
+  if (typeof val !== "object" || val === null) return false;
+  const obj = val as Record<string, unknown>;
+  return typeof obj["type"] === "string" && hasOptional(obj, ["id", "name"], "string");
+}
+
 /** 값이 undefined 인 키를 뺀다 — 요청 본문에 선택 필드를 null 이나 빈 값으로 보내지 않기 위함. */
 function omitUndefined<T extends object>(obj: T): Partial<T> {
   return Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined)) as Partial<T>;
@@ -141,6 +226,82 @@ export class NetworkClient {
 
   private authHeaders(): Record<string, string> {
     return { "X-Auth-Token": this.tokenId };
+  }
+
+  /** GET 응답 본문에서 `key` 의 값을 꺼낸다. HTTP 오류 변환은 호출부가 한다. */
+  private async getResponseField(path: string, key: string, searchParams?: Record<string, string>): Promise<unknown> {
+    const raw: unknown = await ky.get(`${this.networkEndpoint}${path}`, {
+      headers: this.authHeaders(), ...(searchParams ? { searchParams } : {}), retry: 0, timeout: DEFAULT_TIMEOUT_MS,
+    }).json();
+    return typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>)[key] : undefined;
+  }
+
+  /** 포트 목록을 조회한다 (GET /v2.0/ports). */
+  async listPorts(): Promise<NetworkPort[]> {
+    try {
+      const ports = await this.getResponseField("/ports", "ports");
+      if (!Array.isArray(ports) || !ports.every(isNetworkPort)) {
+        throw new NhnCloudCliError("network 포트 목록 응답 형식이 올바르지 않습니다 — ports 배열이 없습니다.", EXIT_API_ERROR);
+      }
+      return ports;
+    } catch (err) { throw toNhnCloudCliError(err); }
+  }
+
+  /** NAT Gateway 목록을 조회한다 (GET /v2.0/natgateways). */
+  async listNatGateways(): Promise<NatGateway[]> {
+    try {
+      const gateways = await this.getResponseField("/natgateways", "natgateways");
+      if (!Array.isArray(gateways) || !gateways.every(isNatGateway)) {
+        throw new NhnCloudCliError("network nat-gateway list 응답 형식이 올바르지 않습니다 — natgateways 배열이 없습니다.", EXIT_API_ERROR);
+      }
+      return gateways;
+    } catch (err) { throw toNhnCloudCliError(err); }
+  }
+
+  /** NAT Gateway 를 조회한다 (GET /v2.0/natgateways/{id}). */
+  async getNatGateway(id: string): Promise<NatGateway> {
+    try {
+      const gateway = await this.getResponseField(`/natgateways/${encodeURIComponent(id)}`, "natgateway");
+      if (!isNatGateway(gateway)) {
+        throw new NhnCloudCliError("network nat-gateway get 응답 형식이 올바르지 않습니다 — natgateway 객체가 없습니다.", EXIT_API_ERROR);
+      }
+      return gateway;
+    } catch (err) { throw toNhnCloudCliError(err); }
+  }
+
+  /** 라우팅 테이블 목록을 조회한다 (GET /v2.0/routingtables?detail=true). */
+  async listRoutingTables(): Promise<RoutingTableSummary[]> {
+    try {
+      const tables = await this.getResponseField("/routingtables", "routingtables", { detail: "true" });
+      if (!Array.isArray(tables) || !tables.every(isRoutingTableSummary)) {
+        throw new NhnCloudCliError("network routing-table list 응답 형식이 올바르지 않습니다 — routingtables 배열이 없습니다.", EXIT_API_ERROR);
+      }
+      return tables;
+    } catch (err) { throw toNhnCloudCliError(err); }
+  }
+
+  /** 라우팅 테이블과 경로를 조회한다 (GET /v2.0/routingtables/{id}). */
+  async getRoutingTable(id: string): Promise<RoutingTableDetail> {
+    try {
+      const table = await this.getResponseField(`/routingtables/${encodeURIComponent(id)}`, "routingtable");
+      if (!isRoutingTableDetail(table)) {
+        throw new NhnCloudCliError("network routing-table get 응답 형식이 올바르지 않습니다 — routingtable 객체가 없습니다.", EXIT_API_ERROR);
+      }
+      return table;
+    } catch (err) { throw toNhnCloudCliError(err); }
+  }
+
+  /** 라우팅 테이블에 연결된 게이트웨이를 조회한다 (GET /v2.0/routingtables/{id}/related_gateways). */
+  async listRelatedGateways(routingTableId: string): Promise<RelatedGateway[]> {
+    try {
+      const gateways = await this.getResponseField(
+        `/routingtables/${encodeURIComponent(routingTableId)}/related_gateways`, "gateways",
+      );
+      if (!Array.isArray(gateways) || !gateways.every(isRelatedGateway)) {
+        throw new NhnCloudCliError("network routing-table related_gateways 응답 형식이 올바르지 않습니다 — gateways 배열이 없습니다.", EXIT_API_ERROR);
+      }
+      return gateways;
+    } catch (err) { throw toNhnCloudCliError(err); }
   }
 
   async listSecurityGroups(): Promise<SecurityGroup[]> {

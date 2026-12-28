@@ -1,6 +1,7 @@
 # IaaS 리소스 설계
 
 `nhncloud instance`, `network`, `volume`, `floatingip` 는 같은 Keystone 자격증명(profile 의 `iaas` 블록)과 region 으로 인스턴스, 네트워크, Block Storage, 공인 IP 를 관리한다.
+네트워크에는 VPC, 서브넷, 보안그룹, NAT Gateway, 라우팅 테이블이 있다. NAT Gateway 와 라우팅 테이블은 조회만 한다.
 
 토큰과 endpoint 는 서비스끼리 공유하되 서비스마다 다른 endpoint 를 쓴다([ADR-010](../../adr/010-iaas-keystone-token-auth.md), [ADR-013](../../adr/013-iaas-multi-service-endpoint.md)).
 탐색은 목록에서 이름과 UUID 를 확인한 뒤 상세 조회나 쓰기로 진행한다.
@@ -76,3 +77,58 @@ NKS 가 한 작업의 `user_id` 는 작업을 요청한 사람이 아니라 대�
 - blockstorage(Cinder volumev2) 경로는 compute 처럼 tenant segment 를 담는다(`/v2/{tenantId}/volumes`).
 - `instance create --network <uuid>` 의 uuid 는 subnet id 가 아니라 **VPC id** 다. 인스턴스 `addresses` 의 키가 VPC 이름과 1:1 로 맞는다.
 - 인스턴스의 볼륨 연결과 해제는 compute endpoint 의 Nova 표준 `os-volume_attachments` 를 쓴다. 응답 필드는 camelCase(`device`, `id`, `serverId`, `volumeId`)다.
+
+## NAT Gateway, 라우팅 테이블, 공인 IP 의 연결 대상
+
+NAT Gateway 에 붙은 공인 IP 를 쓰지 않는 IP 로 잘못 보고 반납 후보로 적은 일이 있었다.
+`floatingip list` 가 `port_id` 만 보이면 무엇에 붙었는지 알 수 없어, 연결된 자원의 종류를 함께 보이고 NAT Gateway 와 라우팅 테이블을 조회한다.
+생성, 수정, 삭제 명령은 만들지 않는다. 주소와 토큰은 다른 `network` 명령과 같다.
+
+### 응답 근거
+
+응답 구조의 출처는 [NAT Gateway API](https://docs.nhncloud.com/ko/Network/NAT%20Gateway/ko/public-api/)와 [VPC API](https://docs.nhncloud.com/ko/Network/VPC/ko/public-api/)다.
+아래의 실측은 2026-12-28 에 일반망 `kr1` 의 프로젝트 두 곳에서 읽기 전용으로 조회한 결과다.
+**공공망은 호출하지 않았다.** 공공망 문서에도 같은 NAT Gateway 경로가 있다.
+
+| 요청 | 응답 키 | 필드 |
+|---|---|---|
+| `GET /v2.0/natgateways` | `natgateways` 배열 | `id`, `name`, `status`, `description`, `vpc_id`, `subnet_id`, `port_id`, `floatingips_id`, `floating_ip`, `fixed_ip`, `create_time`, `tenant_id`, `project_id` |
+| `GET /v2.0/natgateways/{id}` | `natgateway` 객체 | 위와 같다 |
+| `GET /v2.0/routingtables?detail=true` | `routingtables` 배열 | `id`, `name`, `default_table`, `distributed`, `state`, `gateway_id`, `gateway_name`, `vpcs`, `subnets`, `create_time`, `tenant_id` |
+| `GET /v2.0/routingtables/{id}` | `routingtable` 객체 | 위의 필드와 `routes` |
+| `GET /v2.0/routingtables/{id}/related_gateways` | `gateways` 배열 | `id`, `type`, `name` |
+| `GET /v2.0/ports` | `ports` 배열 | `id`, `device_owner` 를 쓴다 |
+
+- NAT Gateway 상세는 문서 표에 Array 로 적혀 있지만 문서 예제와 실측은 객체다.
+- NAT Gateway 의 `status` 는 `ACTIVE`, `BUILD`, `ERROR`, `MIGRATING`, `MIGRATION_ERROR` 다. 실측에서 필드는 모두 문자열이었고 `create_time` 은 `2025-02-24 06:20:36` 모양의 UTC 다.
+  `ACTIVE` 가 아닌 상태에서 비는 필드가 있는지는 확인하지 못해 `id`, `name`, `status` 밖의 필드는 없거나 `null` 이어도 받는다.
+- 라우팅 테이블의 `default_table` 과 `distributed` 는 boolean 이다. `distributed` 가 true 면 분산형, false 면 중앙 집중형이다.
+  인터넷 게이트웨이가 없으면 `gateway_id` 와 `gateway_name` 은 없거나 `null` 일 수 있다.
+- `vpcs` 와 `subnets` 는 목록에서 `{id, name}` 배열이고, 상세에서는 ID 문자열 배열이다.
+- 경로의 필드는 `id`, `cidr`, `mask`(number), `gateway`(로컬 경로는 `local`), `gateway_id`, `description`, `routingtable_id`, `tenant_id` 다.
+  `gateway_id` 와 `description` 은 없거나 `null` 일 수 있고, 실측에서 `description` 이 빠진 응답이 있었다.
+- `related_gateways` 의 `type` 은 문서에 `goblin:transition`, `goblin:colocation_gateway`, `goblin:peering`, `goblin:inter_project_peering`, `goblin:inter_region_peering`, `goblin:natgateway`, `goblin:vpngateway`, `goblin:asterisk` 가 있다.
+  실측에서 본 값은 `goblin:natgateway` 와 `goblin:colocation_gateway` 다.
+- 공인 IP 의 `port_id` 를 포트 목록에서 찾으면 `device_owner` 가 인스턴스는 `compute:<가용성 영역>`, 로드밸런서는 `neutron:LOADBALANCERV2`, NAT Gateway 는 `goblin:natgateway` 였다.
+  NAT Gateway 는 `port_id` 와 `floatingips_id` 어느 쪽으로 찾아도 같은 공인 IP 였다.
+
+### 출력
+
+- `nat-gateway list` 의 칸은 `id`, `name`, `status`, `floating_ip`, `fixed_ip`, `vpc_id` 다. `get` 은 `subnet_id`, `port_id`, `floatingips_id`, `create_time`, `description` 도 보인다.
+- `routing-table list` 의 칸은 `id`, `name`, `default_table`, `routing_type`(`distributed`, `centralized`), `gateway_name`, `vpcs`, `subnets`(둘 다 이름) 다.
+- `routing-table get` 은 테이블 정보, 경로(`cidr`, `gateway`, `gateway_id`, `description`), 연결된 게이트웨이(종류, 이름)를 보인다.
+  - 어느 경로가 어느 게이트웨이로 가는지는 API 가 알려 주지 않으므로 둘을 짝짓지 않는다.
+  - 게이트웨이 종류는 공식 문서의 표에 있는 값을 읽는 이름으로 바꾼다. `goblin:transition` 은 Transit Gateway, `goblin:asterisk` 는 Transit Hub Attachment 다. 표에 없는 값은 원문을 보인다.
+  - `related_gateways` 조회가 실패해도 상세는 성공하고 stderr 로 알린다.
+  - `--json` 은 `routingtable` 의 필드에 `related_gateways` 를 더한 객체다. 조회에 실패하면 `related_gateways` 는 `null` 이다.
+  - `--quiet` 는 id 만 내므로 `related_gateways` 를 조회하지 않는다.
+- 없는 ID 는 `network security-group rule get` 처럼 HTTP 404 를 종료 코드 1로 알린다.
+- 표에 넣는 서버 문자열은 제어 문자를 치환한다. 값이 없는 칸은 `-` 다.
+
+### 공인 IP 의 `attached_to`
+
+- 값은 `instance`, `load-balancer`, `nat-gateway`, 그 밖의 `device_owner` 원문, 연결되지 않았으면 `-` 다.
+- 포트 조회가 실패하거나, 포트를 찾지 못하거나, `device_owner` 가 비면 `unknown` 이고 stderr 로 알린다.
+  `-` 로 보이면 쓰는 IP 를 비어 있는 것으로 보고 반납할 수 있어 구분한다. 공인 IP 목록은 그대로 나온다.
+- `--json` 은 기존 항목에 `device_owner` 를 더한다. 연결되지 않았거나 알 수 없으면 `null` 이므로, `port_id` 가 있는데 `device_owner` 가 `null` 이면 알 수 없는 것이다.
+- 포트는 목록 한 번으로 조회한다. 연결된 공인 IP 가 없거나 `--quiet` 면 조회하지 않는다. `--json` 을 함께 주면 JSON 을 내므로 조회한다.
